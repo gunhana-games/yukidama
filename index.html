@@ -91,6 +91,12 @@
   .btns button { flex: 1; font-family: inherit; font-size: 18px; font-weight: 900; border: 0; border-radius: 14px; padding: 13px 4px; cursor: pointer; }
   #again { background: #ffcf33; color: #1d3557; box-shadow: 0 4px 0 #c99a00; }
   #share { background: #1d3557; color: #fff; box-shadow: 0 4px 0 #000; flex: .7; }
+  /* ほかのゲーム（入口サイト）と作者のXへの小さなリンク */
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+  .more-games, .author-x { font-family: inherit; font-size: 13px; font-weight: 700; text-decoration: none; padding: 8px 16px; border-radius: 999px; text-shadow: none; }
+  .more-games { color: #1d3557; border: 2px solid #ffcf33; background: #fff; }
+  .author-x { color: #5d6b85; border: 1px solid #d5dcea; background: #fff; }
+  #title .links { margin-top: 22px; }
 </style>
 </head>
 <body>
@@ -115,6 +121,7 @@
   <p><span class="yel">月</span>を巻きこんだら ゴール</p>
   <div class="go">クリック / タップ で転がす</div>
   <button id="zbtn">図かん <span id="zcount"></span></button>
+  <div class="links"><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div>
 </div>
 <div id="result" class="panel">
   <div id="card">
@@ -130,6 +137,10 @@
     <div id="rZukan"></div>
     <div id="rBest"></div>
     <div class="btns"><button id="again">もう一回</button><button id="share">X でシェア</button></div>
+    <div class="links">
+      <a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a>
+      <a class="author-x" href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a>
+    </div>
   </div>
 </div>
 <div id="zukan"><div id="zbox"><h2>図かん <span id="ztotal"></span></h2><p>巻きこんだことのある物</p><div id="zlist"></div><button id="zclose">とじる</button></div></div>
@@ -148,7 +159,7 @@ const C = CFG;
 // 保存が使えないブラウザでも止まらないようにする
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 // 結果カードの上をさわっても、やり直しにならないようにする
-const inCard = (e) => !!(e.target && e.target.closest && e.target.closest('#card,#zukan'));
+const inCard = (e) => !!(e.target && e.target.closest && e.target.closest('#card,#zukan,.links'));
 const $ = (id) => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
