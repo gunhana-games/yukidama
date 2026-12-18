@@ -97,6 +97,8 @@
   .more-games { color: #1d3557; border: 2px solid #ffcf33; background: #fff; }
   .author-x { color: #5d6b85; border: 1px solid #d5dcea; background: #fff; }
   #title .links { margin-top: 22px; }
+  /* 応援欄が増えた分、画面に収まらないときはスクロールできるように */
+  #result { overflow-y: auto; justify-content: safe flex-end; }
 </style>
 </head>
 <body>
@@ -141,6 +143,7 @@
       <a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a>
       <a class="author-x" href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a>
     </div>
+    <div data-gh-support></div>
   </div>
 </div>
 <div id="zukan"><div id="zbox"><h2>図かん <span id="ztotal"></span></h2><p>巻きこんだことのある物</p><div id="zlist"></div><button id="zclose">とじる</button></div></div>
@@ -1038,5 +1041,6 @@ window.DBG = { S, input, update, lanes, GFX, setQ, get q() { return qLevel; }, s
 })();
 </script>
 <!-- アクセス解析ここまで -->
+<script src="https://gunhana.com/gunhana-support.js" defer></script>
 </body>
 </html>
