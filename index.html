@@ -99,12 +99,33 @@
   #title .links { margin-top: 22px; }
   /* 応援欄が増えた分、画面に収まらないときはスクロールできるように */
   #result { overflow-y: auto; justify-content: safe flex-end; }
+  /* 月額メンバーのおまけ：舞台と玉をえらぶ所、合言葉の入口、★の印 */
+  #title { overflow-y: auto; justify-content: safe center; }
+  #pick { margin-top: 14px; width: min(340px, 92vw); } #pick, #pSee, #pName { pointer-events: none; } .prow { pointer-events: auto; } #pSee { height: 62px; } #pick button { font-family: inherit; cursor: pointer; border: 0; }
+  .prow { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+  #pWorld button { flex: 1; max-width: 150px; font-size: 15px; font-weight: 900; color: #fff; background: rgba(29,53,87,.6); border-radius: 12px; padding: 8px 4px; white-space: nowrap; }
+  #pWorld button.on { background: #ffcf33; color: #1d3557; } #pick small { font-size: 12px; color: #ffe14d; margin-right: 3px; }
+  #pBall button { position: relative; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: none; } #pBall canvas { position: static; width: 38px; height: 38px; margin: 3px; box-sizing: border-box; border-radius: 50%; pointer-events: none; }
+  #pBall button.on { box-shadow: 0 0 0 3px #ffcf33; } #pBall small { position: absolute; right: -2px; top: -3px; width: 17px; height: 17px; margin: 0; line-height: 16px; border-radius: 50%; background: #1d3557; text-shadow: none; }
+  #pName { font-size: 13px; font-weight: 800; margin-top: 6px; min-height: 19px; }
+  #title .gh-member .gh-mem-open { background: rgba(29,53,87,.6); color: #fff; text-decoration: none; padding: 7px 14px; } #title .gh-member .gh-mem-now p { color: #1d3557; background: rgba(255,255,255,.88); border-radius: 999px; margin: 0 auto 4px !important; padding: 2px 10px !important; width: fit-content; max-width: 100%; }
+  #title .gh-mem-box { background: rgba(255,255,255,.95); } #title .gh-member.look .gh-mem-open { animation: look .5s 3; }
+  @keyframes look { 50% { transform: scale(1.12); background: #ffcf33; color: #1d3557; } }
+  input { user-select: text; -webkit-user-select: text; touch-action: auto; }
+  #card { position: relative; } #rSup { display: none; position: absolute; right: 12px; top: 12px; background: #f0a63a; color: #fff; font-size: 12px; font-weight: 900; border-radius: 999px; padding: 3px 9px; }
+  #toTitle { font-family: inherit; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 999px; color: #1d3557; border: 2px solid #d5dcea; background: #fff; cursor: pointer; }
+  #zmem { margin-top: 12px; border-top: 2px dashed #d5dcea; padding-top: 8px; font-size: 13px; font-weight: 800; } #zmem div { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; } #zmem span { background: #fff0cf; border-radius: 10px; padding: 5px 9px; } #zmem span.no { background: #eef0f4; color: #7d889c; }
+  /* とろけている残り時間 */
+  #hot { display: none; width: 170px; height: 8px; background: rgba(29,53,87,.5); border-radius: 4px; margin: 5px auto 0; overflow: hidden; } #hot i { display: block; height: 100%; background: linear-gradient(#b5652f, #6e2f12); box-shadow: inset 0 0 0 1px #ffd9a8; border-radius: 4px; }
+  @media (max-height: 860px) { #title p { margin: 3px 0; } .go { margin-top: 14px; } #pick, #zbtn { margin-top: 6px; } #title .links { margin-top: 12px; } }
+  @media (max-height: 720px) { #title { padding-top: 8px; padding-bottom: 8px; } #title h1 { font-size: clamp(38px, 9vw, 60px); margin-bottom: 4px; } #title p { margin: 2px 0; } .go { margin-top: 10px; } #pick { margin-top: 6px; } #pName { margin-top: 3px; } #zbtn { margin-top: 4px; padding: 7px 14px; } #title .links { margin-top: 8px; } .gh-member { margin-top: 4px; } }
+  @media (max-height: 600px) { #title { padding-top: 2px; padding-bottom: 2px; } #pSee { height: 54px; } .go { margin-top: 6px; } #title .links { margin-top: 6px; } }
 </style>
 </head>
 <body>
 <div id="hud">
   <div id="size" class="out">直径<b id="dnum">0.60</b>m</div>
-  <div id="next" class="out"><span id="ntext"></span><div id="nbar"><i></i></div></div>
+  <div id="next" class="out"><span id="ntext"></span><div id="nbar"><i></i></div><div id="hot"><i></i></div></div>
   <div id="banner" class="out"></div>
   <div id="sub" class="out"></div>
   <div id="pops"></div>
@@ -117,16 +138,21 @@
 <div id="goalBig" class="out"></div>
 <div id="title" class="panel out">
   <h1>雪玉<br>ごろごろ</h1>
+  <div id="rules">
   <p>自分より小さい物は <span class="yel">巻きこんで大きくなる</span></p>
   <p><span class="red">赤い輪</span>の物に当たると <span class="red">割れる</span></p>
   <p>大きくなるほど 速く・曲がりにくい</p>
   <p><span class="yel">月</span>を巻きこんだら ゴール</p>
+  </div>
   <div class="go">クリック / タップ で転がす</div>
+  <div id="pick"><div class="prow" id="pWorld"></div><div class="prow" id="pBall"></div><div id="pSee"></div><div id="pName"></div></div>
   <button id="zbtn">図かん <span id="zcount"></span></button>
   <div class="links"><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div>
+  <div data-gh-member></div>
 </div>
 <div id="result" class="panel">
   <div id="card">
+    <div id="rSup">★ サポーター</div>
     <div id="rGoal">ゴール！</div>
     <div id="rD">直径<b id="rNum">0</b>m</div>
     <div id="rLike"></div>
@@ -142,15 +168,16 @@
     <div class="links">
       <a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a>
       <a class="author-x" href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a>
+      <button id="toTitle">最初の画面へ</button>
     </div>
     <div data-gh-support></div>
   </div>
 </div>
-<div id="zukan"><div id="zbox"><h2>図かん <span id="ztotal"></span></h2><p>巻きこんだことのある物</p><div id="zlist"></div><button id="zclose">とじる</button></div></div>
+<div id="zukan"><div id="zbox"><h2>図かん <span id="ztotal"></span></h2><p>巻きこんだことのある物</p><div id="zlist"></div><div id="zmem">★ 月額メンバー限定<div id="zmlist"></div></div><button id="zclose">とじる</button></div></div>
 <button id="mute">音 ON</button>
 
 <script src="three.min.js"></script>
-<script src="scenes.js?v=20261205"></script>
+<script src="scenes.js?v=20261221"></script>
 <script src="assets.js?v=20261205"></script>
 <script>
 'use strict';
@@ -162,7 +189,7 @@ const C = CFG;
 // 保存が使えないブラウザでも止まらないようにする
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 // 結果カードの上をさわっても、やり直しにならないようにする
-const inCard = (e) => !!(e.target && e.target.closest && e.target.closest('#card,#zukan,.links'));
+const inCard = (e) => !!(e.target && e.target.closest && e.target.closest('#card,#zukan,.links,#pick,[data-gh-member]'));
 const $ = (id) => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -252,7 +279,7 @@ const G = { box: new THREE.BoxGeometry(1, 1, 1), sph: new THREE.SphereGeometry(1
             cone: new THREE.ConeGeometry(1, 1, 12), pyr: new THREE.ConeGeometry(1, 1, 4), fr: new THREE.CylinderGeometry(0.62, 1, 1, 4), tor: new THREE.TorusGeometry(1, 0.035, 6, 28), dod: new THREE.DodecahedronGeometry(1, 0),
             ring: new THREE.RingGeometry(0.78, 1, 32), disc: new THREE.CircleGeometry(1, 28) };
 // basic = 小さなかざり（影を落とさない。軽くするため）
-function add(p, geo, c, x, y, z, sx, sy, sz, basic) { const m = new THREE.Mesh(geo, typeof c === 'number' ? M(c) : c); m.position.set(x, y, z); m.scale.set(sx, sy, sz); if (!basic && (typeof c === 'number' || c === rockMat)) m.castShadow = m.receiveShadow = true; p.add(m); return m; }
+function add(p, geo, c, x, y, z, sx, sy, sz, basic) { const m = new THREE.Mesh(geo, typeof c === 'number' ? M(c) : c); m.position.set(x, y, z); m.scale.set(sx, sy, sz); if (!basic && (typeof c === 'number' || c === rockMat || c.userData.sh)) m.castShadow = m.receiveShadow = true; p.add(m); return m; }
 const box = (p, c, x, y, z, w, h, d, b) => add(p, G.box, c, x, y, z, w, h, d, b);
 const sph = (p, c, x, y, z, r, b) => add(p, G.sph, c, x, y, z, r, r, r, b);
 const cyl = (p, c, x, y, z, r, h) => add(p, G.cyl, c, x, y, z, r, h, r);
@@ -426,7 +453,8 @@ function growGround(m) {
   gMul = m; const g = GSIZE * m; ground.scale.set(g, g, 1); townGround.scale.set(g, g, 1);
   groundMat.normalMap.repeat.set(gRep * m, gRep * m); townMat.normalMap.repeat.set(gRep * m, gRep * m); townMat.map.repeat.set(g / GFX.townTile, g / GFX.townTile);
 }
-const ballRot = new THREE.Group(); scene.add(ballRot);
+const ballOut = new THREE.Group(); scene.add(ballOut);   // 玉の置き場所。とろけた時は、これごとつぶれる
+const ballRot = new THREE.Group(); ballOut.add(ballRot);
 const ballMat = new THREE.MeshStandardMaterial({ map: ballTexture(), roughness: 0.92, envMapIntensity: GFX.env, normalMap: snowTex(ASSETS.snowN, 3, 1.5) }); ballMat.normalScale.set(1.2, 1.2);
 const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(1, MOBILE ? 32 : 48, MOBILE ? 22 : 32), ballMat); ballMesh.castShadow = true; ballMesh.receiveShadow = true; ballRot.add(ballMesh);
 const stuckGroup = new THREE.Group(); ballRot.add(stuckGroup);
@@ -448,7 +476,7 @@ function mkObj(type, x, z, o) {
 const ringR = (r) => Math.max(0.75, r * (r > C.ringTightR ? C.ringTight : 1.5));
 function addRing(ob, r) { r /= ob.g.scale.x; ob.ring = add(ob.g, G.ring, ringMat, 0, Math.max(0.06, r * 0.02) - ob.g.position.y / ob.g.scale.x, 0, r, r, 1); ob.ring.rotation.x = -Math.PI / 2; if (S.bonusOn) ob.ring.visible = false; }
 function mkTier(t, x, z) {
-  const T = TIERS[t], ob = mkObj('thing', x, z, { tier: t, need: T.need, name: T.name, grow: T.grow, rHit: T.rHit, rEat: T.rEat });
+  const T = W.tiers[t], ob = mkObj('thing', x, z, { tier: t, need: T.need, name: T.name, grow: T.grow, rHit: T.rHit, rEat: T.rEat });
   BUILD[T.id](ob.g); ob.g.rotation.y = rnd(-0.35, 0.35);
   if (T.s) ob.g.scale.setScalar(T.s);
   if (T.id === 'tsuki') ob.g.position.y = C.moonHover;   // 月は少し浮かせる
@@ -457,7 +485,8 @@ function mkTier(t, x, z) {
   return ob;
 }
 function mkRock(x, z) {
-  const s = S.D * rnd(0.5, 1.1) + 0.35, ob = mkObj('thing', x, z, { tier: 99, need: 1e9, name: ROCK_NAME, rHit: s * 0.8, rEat: s });
+  const s = S.D * rnd(0.5, 1.1) + 0.35, ob = mkObj('thing', x, z, { tier: 99, need: 1e9, name: W.rock, rHit: s * 0.8, rEat: s });
+  if (W.sweet) { mkHard(ob, s); addRing(ob, s * 1.25); return ob; }
   const r = add(ob.g, G.dod, rockMat, 0, s * 0.4, 0, s, s * 0.8, s); r.rotation.set(rnd(0, 3), rnd(0, 3), rnd(0, 3));
   add(ob.g, G.dod, rockMat, s * 0.7, s * 0.2, s * 0.2, s * 0.5, s * 0.4, s * 0.5).rotation.set(rnd(0, 3), rnd(0, 3), 0);
   sph(ob.g, WHITE, 0, s * 0.95, 0, 1).scale.set(s * 0.6, s * 0.18, s * 0.6);
@@ -465,18 +494,20 @@ function mkRock(x, z) {
 }
 function mkPowder(x, z) {
   const s = 0.9 + S.D * 0.9, ob = mkObj('powder', x, z, { rEat: s });
-  ob.mound = sph(ob.g, WHITE, 0, 0, 0, 1, true); ob.mound.scale.set(s, s * 0.3, s);
-  for (let i = 0; i < 5; i++) { const a = rnd(0, 6.28), d = rnd(0.2, 0.9) * s; box(ob.g, 0xbfe6ff, Math.cos(a) * d, s * 0.3 * Math.sqrt(1 - (d / s) ** 2) + 0.04 * s, Math.sin(a) * d, 0.09 * s, 0.09 * s, 0.09 * s, true).rotation.set(0.8, 0.8, 0); }
+  ob.mound = sph(ob.g, W.sweet ? SUGAR : WHITE, 0, 0, 0, 1, true); ob.mound.scale.set(s, s * 0.3, s);
+  for (let i = 0; i < (W.sweet ? 12 : 5); i++) { const a = rnd(0, 6.28), d = rnd(0.2, 0.9) * s; box(ob.g, W.sweet ? SPR[i % 4] : 0xbfe6ff, Math.cos(a) * d, s * 0.3 * Math.sqrt(1 - (d / s) ** 2) + 0.04 * s, Math.sin(a) * d, 0.09 * s, 0.09 * s, 0.09 * s, true).rotation.set(0.8, 0.8, 0); }
   return ob;
 }
 // 金の雪だるま：岩のすぐ横に置く。取りに行くほど危ないが、取ると一気に大きくなる
 function mkGold(x, z) {
   const s = S.D * 0.4 + 0.2, ob = mkObj('gold', x, z, { rEat: s * 0.5 });
+  if (W.sweet) { mkCoin(ob, s); return ob; }
   sph(ob.g, 0xffc933, 0, 0.55 * s, 0, 0.5 * s); sph(ob.g, 0xffc933, 0, 1.25 * s, 0, 0.34 * s); return ob;
 }
 // とける池：入っている間、雪玉がとけて小さくなる（割れはしない）
 function mkLake(x, z) {
   const s = S.D * rnd(1.6, 3.0) + 2, ob = mkObj('lake', x, z, { rHit: s * 0.85, rEat: s });
+  if (W.sweet) { mkPool(ob, s); keepLane(ob); return ob; }
   const rim = add(ob.g, G.disc, 0xeaf4ff, 0, 0.012 * s, 0, s * 1.1, s * 1.1, 1, true), w = add(ob.g, G.disc, 0x2f7fc4, 0, 0.02 * s, 0, s, s, 1, true);
   rim.rotation.x = w.rotation.x = -Math.PI / 2; rim.receiveShadow = w.receiveShadow = true; keepLane(ob); return ob;
 }
@@ -487,8 +518,8 @@ function mkRoller(z) {
   // 玉が着くころに、通れる道すじの真上にいないようにずらす（道すじの手前か、通りすぎた後を横切る）
   const px = x + vx * (S.z - z) / Math.max(1, S.speed), need = arriveD() * 1.35 + 0.3 + s * 0.8, off = px - laneX;
   if (Math.abs(off) < need) x += (off >= 0 ? 1 : -1) * (need - Math.abs(off));
-  const ob = mkObj('thing', x, z, { tier: 99, need: 1e9, name: ROLLER_NAME, rHit: s * 0.8, rEat: s, vx });
-  ob.mesh = add(ob.g, G.dod, rockMat, 0, s * 0.85, 0, s, s, s); addRing(ob, s * 1.25); return ob;
+  const ob = mkObj('thing', x, z, { tier: 99, need: 1e9, name: W.roller, rHit: s * 0.8, rEat: s, vx });
+  ob.mesh = add(ob.g, W.sweet ? G.sph : G.dod, W.sweet ? rollM() : rockMat, 0, s * 0.85, 0, s, s, s); addRing(ob, s * 1.25); return ob;
 }
 let meltT = 0;
 function melt(dt, R) {
@@ -497,13 +528,13 @@ function melt(dt, R) {
   if (meltT <= 0) { meltT = 0.5; popup('とける！'); sfx.melt(); }
 }
 function takeGold(o, i) {
-  objs.splice(i, 1); scene.remove(o.g); S.D *= 1 + C.goldGrow; S.eaten[GOLD_NAME] = (S.eaten[GOLD_NAME] || 0) + 1; S.eatN++;
-  pulse = 1; flashA = Math.max(flashA, 0.3); freeze = Math.max(freeze, 0.05); popup('+' + GOLD_NAME); sfx.gold(); zAdd(GOLD_NAME);
+  objs.splice(i, 1); scene.remove(o.g); S.D *= 1 + C.goldGrow; S.eaten[W.gold] = (S.eaten[W.gold] || 0) + 1; S.eatN++;
+  pulse = 1; flashA = Math.max(flashA, 0.3); freeze = Math.max(freeze, 0.05); popup('+' + W.gold); sfx.gold(); zAdd(W.gold);
   const R = S.D / 2; for (let k = 0; k < 10; k++) puff(S.x + rnd(-1, 1) * R, rnd(0.2, 1) * R, S.z, rnd(-3, 3) * (1 + R), rnd(2, 5) * (1 + R * 0.6), rnd(-1, 3), rnd(0.1, 0.22) * (1 + R), 0.55);
 }
 function mkDeco(x, z) {
   const s = rnd(0.5, 1.6) * (0.6 + S.D * 0.5), ob = mkObj('deco', x, z, {});
-  const m = sph(ob.g, WHITE, 0, 0, 0, 1, true); m.scale.set(s * rnd(0.6, 1.4), s * rnd(0.06, 0.14), s * rnd(0.5, 0.9)); m.rotation.y = rnd(0, 3); m.receiveShadow = true;
+  const m = sph(ob.g, W.sweet ? SUGAR : WHITE, 0, 0, 0, 1, true); m.scale.set(s * rnd(0.6, 1.4), s * rnd(0.06, 0.14), s * rnd(0.5, 0.9)); m.rotation.y = rnd(0, 3); m.receiveShadow = true;
 }
 function mkProp(x, z) {
   const P = pick(TOWN_PROPS), car = P.id === 'kuruma';
@@ -520,7 +551,7 @@ function keepLane(ob) {
 }
 const viewDist = (D) => 46 + 10 * D;
 function spawnOne(x, z, dist) {
-  const r = Math.random(), cur = S.tier, rockP = dist < C.rockStart ? 0 : Math.min(C.rockMax, C.rockBase + dist * C.rockPerM) + (cur === TIERS.length - 1 ? C.rockLate : 0);
+  const r = Math.random(), cur = S.tier, rockP = dist < C.rockStart ? 0 : Math.min(C.rockMax, C.rockBase + dist * C.rockPerM) + (cur === W.tiers.length - 1 ? C.rockLate : 0);
   if (r < rockP) {
     const ob = S.stage === 1 ? mkThunder(x, z) : mkRock(x, z), side = chance(0.5) ? -1 : 1; keepLane(ob);
     if (chance(C.goldRate)) mkGold(ob.x + side * (ob.rHit + S.D * 0.52), z);   // 岩にふれるかふれないかの所
@@ -529,12 +560,12 @@ function spawnOne(x, z, dist) {
   }
   if (r < rockP + 0.13) { mkPowder(x, z); return; }
   let t;
-  if (r < rockP + 0.43 && cur + 1 < TIERS.length) t = cur + 1;
-  else if (r < rockP + 0.50 && cur + 2 < TIERS.length && TIERS[cur + 2].rHit < S.D * 3.5) t = cur + 2;
+  if (r < rockP + 0.43 && cur + 1 < W.tiers.length) t = cur + 1;
+  else if (r < rockP + 0.50 && cur + 2 < W.tiers.length && W.tiers[cur + 2].rHit < S.D * 3.5) t = cur + 2;
   else t = Math.max(0, cur - (chance(0.55) ? 0 : chance(0.6) ? 1 : 2));
-  if (z < townZ0 && z > wildZ0 && TIERS[t].rHit > 2) { x = offRoad(x, TIERS[t].rHit); z = offRoad(z, TIERS[t].rHit); }   // 町では、大きな建物は道路をさける
+  if (!W.sweet && z < townZ0 && z > wildZ0 && TIERS[t].rHit > 2) { x = offRoad(x, TIERS[t].rHit); z = offRoad(z, TIERS[t].rHit); }   // 町では、大きな建物は道路をさける
   if (S.stage === 1 && t < SKY_I) { mkSkyProp(x, z); return; }   // 雲の上に、山や建物は出さない
-  const ob = mkTier(t, x, z); if (ob.need > S.D) keepLane(ob);
+  const ob = mkMem(t, x, z) || mkTier(t, x, z); if (ob.need > S.D) keepLane(ob);
   if (t > cur && chance(0.5)) mkPowder(ob.x + (chance(0.5) ? -1 : 1) * (ob.rHit + S.D * 1.0 + 0.6), z);
 }
 function spawnRow(z, gap) {
@@ -543,15 +574,16 @@ function spawnRow(z, gap) {
   const n = Math.max(1, Math.round((2 * span / spacing) * rnd(0.7, 1.3)));
   // 通れる道すじ：列ごとに少しだけ左右にゆれる（玉が曲がって追える幅まで）。玉のいる方へも少し寄る
   const lw = gap * C.laneWander; laneV = clamp(laneV + rnd(-1, 1) * lw * 0.5, -lw, lw); laneX += laneV + clamp((S.x - laneX) * C.lanePull, -lw, lw); lanes.push({ z, x: laneX }); if (lanes.length > 60) lanes.shift();
+  if (W.sweet && S.bonusOn) { for (let i = 0; i < n; i++) mkTreat(S.x + rnd(-span, span), z + rnd(-0.4, 0.4) * gap); return; }
   if (S.stage === 2) { for (let i = 0; i < n; i++) mkSpace(S.x + rnd(-span, span), z + rnd(-0.4, 0.4) * gap); return; }
-  if (!S.stage && S.D >= C.lakeD && chance(C.lakeRate)) mkLake(S.x + rnd(-span, span) * 0.7, z + rnd(-0.3, 0.3) * gap);
+  if (!S.stage && S.D >= (W.sweet ? CHOCO.poolD : C.lakeD) && chance(W.sweet ? CHOCO.poolRate : C.lakeRate)) mkLake(S.x + rnd(-span, span) * 0.7, z + rnd(-0.3, 0.3) * gap);
   if (!S.stage && S.D >= C.rollerD && chance(C.rollerRate)) mkRoller(z);
   for (let i = 0; i < n; i++) {
     const x = S.x + rnd(-span, span);
     if (dist < 48 && Math.abs(x) < 4) continue;   // 最初のまっすぐは、練習用に空けておく
     spawnOne(x, z + rnd(-0.4, 0.4) * gap, dist);
   }
-  if (z < townZ0 && z > wildZ0) for (let i = 0; i < C.townProps; i++) mkProp(S.x + rnd(-span, span), z + rnd(-0.5, 0.5) * gap);
+  if (!W.sweet && z < townZ0 && z > wildZ0) for (let i = 0; i < C.townProps; i++) mkProp(S.x + rnd(-span, span), z + rnd(-0.5, 0.5) * gap);
   else for (let i = 0; i < 3; i++) mkDeco(S.x + rnd(-span, span), z + rnd(-0.5, 0.5) * gap);
   // こわせない物と重なった「巻きこめる物」は消す（どこから当たっていいのか分からなくなるので）
   const near = objs.filter((o) => o.type === 'thing' && Math.abs(o.z - z) < gap * 1.6), blk = near.filter((o) => o.need > S.D);
@@ -572,7 +604,8 @@ const starPts = (() => {
 })();
 function setStage(n) {
   S.stage = n;
-  scene.background = n === 0 ? STAGE0.bg : n === 1 ? skyBg : spaceBg;
+  ground.material = W.sweet ? SW.g1 : groundMat; townGround.material = W.sweet ? SW.g2 : townMat;
+  scene.background = n === 0 ? (W.sweet ? SW.sky : STAGE0.bg) : n === 1 ? skyBg : spaceBg;
   scene.fog.color.setHex(n === 0 ? STAGE0.fog : n === 1 ? C.cloudFog : C.spaceColor);
   ground.visible = n < 2; ground.material.color.setHex(n === 1 ? C.cloudColor : STAGE0.ground);
   mountains.visible = n === 0; starPts.visible = n === 2;
@@ -588,7 +621,7 @@ function jumpTick(dt) {
   if (S.jumpT >= C.skyJump) { S.jump = 0; shake = 0.7; for (let k = 0; k < 20; k++) puff(S.x + rnd(-1, 1) * S.D * 0.5, 0.1, S.z, rnd(-3, 3) * S.D * 0.3, rnd(1, 4) * S.D * 0.2, rnd(-1, 2) * S.D * 0.2, rnd(0.1, 0.25) * S.D * 0.5, 0.8); }
 }
 const jumpY = () => S.jump > 0 ? Math.sin(Math.PI * Math.min(1, S.jumpT / C.skyJump)) * S.D * C.skyJumpH : 0;
-function enterSpace() { clearObjs(); setStage(2); nextRowZ = S.z - S.D * 2.5; }
+function enterSpace() { clearObjs(); if (!W.sweet) setStage(2); nextRowZ = S.z - S.D * 2.5; }
 const SKY_I = TIERS.findIndex((t) => t.id === 'nyudogumo');
 // 雲の上の危ない物：かみなり雲（岩のかわり）
 function mkThunder(x, z) {
@@ -621,16 +654,441 @@ function mkSpace(x, z) {
   SPACE_BUILD[P.id](ob.g, s); ob.g.position.y = S.D * rnd(0.35, 0.75); ob.g.rotation.z = rnd(-0.3, 0.3); return ob;
 }
 
+// ============================================================
+//  お菓子の国の物と、限定の物・着せかえの形（月額メンバーのおまけ）
+//  どれも1回だけ形を作って使い回す。小さなかざりは1つの形にまとめて、軽くする。
+// ============================================================
+// 絵や形を作る時の乱数。遊びの乱数（物の出方）とは別にして、出方に影響させない
+let srS = 7; const sr = (a, b) => { srS = (srS * 16807) % 2147483647; return a + srS / 2147483647 * (b - a); };
+// 絵をはった質感
+const TX = {};
+function texMat(key, w, h, draw, opt) {
+  if (TX[key]) return TX[key];
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
+  const m = new THREE.MeshStandardMaterial(Object.assign({ map: t, roughness: 0.8, envMapIntensity: GFX.env }, opt)); m.userData.sh = true; return TX[key] = m;
+}
+// 横顔の線を1周回した形
+const lathe = (key, pts, seg) => G[key] || (G[key] = new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), seg || 28));
+// 高さ t（0〜1）と角度 a から半径・高さを決める形（しぼったクリーム・ソフトクリームなど）
+function turn(key, fn, nu, nv) {
+  if (G[key]) return G[key]; const pos = [], uv = [], idx = [];
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = i / nu * Math.PI * 2, [r, y] = fn(j / nv, a); pos.push(Math.sin(a) * r, y, Math.cos(a) * r); uv.push(i / nu, j / nv); }
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const p = j * (nu + 1) + i, q = p + nu + 1; idx.push(p, p + 1, q, p + 1, q + 1, q); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return G[key] = g;
+}
+const whipG = () => turn('whip', (t, a) => [Math.pow(1 - t, 0.75) * (1 + 0.13 * Math.cos(6 * a + t * 7)) * (t < 0.08 ? 0.8 + t * 2.5 : 1), t * 1.15], 36, 10);
+const marshG = () => lathe('marsh', [[0, 0], [0.2, 0], [0.26, 0.012], [0.305, 0.045], [0.33, 0.1], [0.34, 0.17], [0.34, 0.25], [0.33, 0.32], [0.305, 0.375], [0.26, 0.41], [0.2, 0.425], [0, 0.43]], 32);
+// たれたチョコ・クリーム：上は丸いふた、下のふちが波うつ。R = 半径、len = たれる長さ
+function drip(key, R, len, waves, amp) {
+  return turn(key, (q, a) => { const t = 1 - q; return t < 0.3 ? [R * Math.max(0.001, t) / 0.3 * 0.94, 0.12 * len * (1 - t)] : t < 0.42 ? [R * (0.94 + (t - 0.3) * 0.5), 0.08 * len - (t - 0.3) * 0.5 * len] : [R * 1.015, -(t - 0.42) / 0.58 * len * (0.55 + amp * (0.5 + 0.5 * Math.sin(waves * a) * Math.cos(Math.round(waves * 0.4) * a + 1)))]; }, 72, 20);
+}
+// 小さな物をまとめて1つの形にする。put(形, 色, 位置, 大きさ, 向き)
+const dotMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, envMapIntensity: GFX.env }); dotMat.userData.sh = true;
+const roughMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, envMapIntensity: GFX.env }); roughMat.userData.sh = true;
+const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+function bake(key, fn) {
+  if (G[key]) return G[key]; const P = [], N = [], K = [], I = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), n3 = new THREE.Matrix3(), col = new THREE.Color();
+  fn((geo, c, x, y, z, sx, sy, sz, rx, ry, rz) => {
+    const p = geo.attributes.position, n = geo.attributes.normal, b = P.length / 3; q.setFromEuler(e.set(rx || 0, ry || 0, rz || 0)); m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sx, sy, sz)); n3.getNormalMatrix(m4); col.setHex(c);
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m4); P.push(v.x, v.y, v.z); v.fromBufferAttribute(n, i).applyMatrix3(n3).normalize(); N.push(v.x, v.y, v.z); K.push(col.r, col.g, col.b); }
+    if (geo.index) for (let i = 0; i < geo.index.count; i++) I.push(b + geo.index.getX(i)); else for (let i = 0; i < p.count; i++) I.push(b + i);
+  });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); return G[key] = g;
+}
+const put1 = (g, geo, mat) => add(g, geo, mat, 0, 0, 0, 1, 1, 1);
+const lowS = new THREE.SphereGeometry(1, 10, 8);
+// お菓子の色
+const DARK = 0x4a2412, MILK = 0x7d4526, CREAM = 0xfff4e0, PINK = 0xff9dbb, BERRY = 0xd8182f, MINT = 0x8fdcc0, LEMON = 0xffdc5e, SODA = 0x7cc8f2, KARA = 0x6b2a0c, PUDD = 0xffcf62, GRAPE = 0xb58be8, LEAF = 0x4f9e45, DISH = 0xf4f8ff, SUGAR = 0xfff7ea;
+Object.assign(LOOK, { [DARK]: { roughness: 0.22 }, [MILK]: { roughness: 0.2 }, [CREAM]: { roughness: 0.55 }, [PINK]: { roughness: 0.42 }, [BERRY]: { roughness: 0.2 }, [KARA]: { roughness: 0.08 }, [PUDD]: { roughness: 0.28 }, [MINT]: { roughness: 0.4 }, [LEMON]: { roughness: 0.4 }, [SODA]: { roughness: 0.35 }, [GRAPE]: { roughness: 0.35 }, [DISH]: { roughness: 0.12 }, [SUGAR]: { roughness: 0.8, emissive: 0xffcfb4, emissiveIntensity: 0.32 } });
+const SPR = [0xff5c8a, 0xffd23f, 0x57c7f2, 0x7ed66f, 0xffffff, 0xb58be8];
+// いちご（とがった先が上）
+const berryG = () => turn('berry', (t, a) => [Math.sin(Math.pow(t, 0.62) * Math.PI) * 0.62 * (1 - t * 0.12), t * 1.35 - 0.12], 20, 12);
+const berryM = () => texMat('berryT', 128, 128, (x) => { x.fillStyle = '#d2142c'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#ffd97a'; for (let j = 0; j < 8; j++) for (let i = 0; i < 9; i++) { x.beginPath(); x.ellipse((i + (j % 2) * 0.5) * 14.2 + 4, j * 16 + 8, 1.5, 3, 0, 0, 7); x.fill(); } }, { roughness: 0.22 });
+const berry = (g, x, y, z, s) => add(g, berryG(), berryM(), x, y, z, s, s, s);
+const whip = (g, x, y, z, s, c) => add(g, whipG(), c || CREAM, x, y, z, s, s, s);
+const spongeM = () => texMat('sponge', 128, 128, (x) => { x.fillStyle = '#eec67c'; x.fillRect(0, 0, 128, 128); for (let i = 0; i < 420; i++) { x.fillStyle = i % 3 ? 'rgba(190,130,60,.35)' : 'rgba(255,240,200,.5)'; x.beginPath(); x.arc(sr(0, 128), sr(0, 128), sr(0.6, 2.4), 0, 7); x.fill(); } }, { roughness: 0.95 });
+const biscM = (key, base, dot) => texMat(key, 256, 256, (x) => {
+  x.fillStyle = base; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 900; i++) { x.fillStyle = i % 2 ? 'rgba(120,60,20,.16)' : 'rgba(255,235,190,.2)'; x.beginPath(); x.arc(sr(0, 256), sr(0, 256), sr(0.6, 3), 0, 7); x.fill(); }
+  if (dot) { x.strokeStyle = 'rgba(110,55,18,.55)'; x.lineWidth = 3; for (let i = 0; i <= 256; i += 64) { x.strokeRect(i + 1, 0, 64, 256); x.strokeRect(0, i + 1, 256, 64); } x.fillStyle = 'rgba(110,55,18,.6)'; for (let i = 16; i < 256; i += 32) for (let j = 16; j < 256; j += 32) { x.beginPath(); x.arc(i, j, 3, 0, 7); x.fill(); } }
+}, { roughness: 0.88 });
+const cookM = () => biscM('cookM', '#d99a50');
+const coneM = () => texMat('waffle', 256, 256, (x) => { x.fillStyle = '#d6924a'; x.fillRect(0, 0, 256, 256); x.lineWidth = 7; for (const [c, o] of [['#a8652a', 0], ['#f0bb78', 6]]) { x.strokeStyle = c; for (let i = -256; i <= 512; i += 32) { x.beginPath(); x.moveTo(i + o, 0); x.lineTo(i + 256 + o, 256); x.stroke(); x.beginPath(); x.moveTo(i + 256 + o, 0); x.lineTo(i + o, 256); x.stroke(); } } }, { roughness: 0.85 });
+const caneM = () => texMat('cane', 64, 128, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 64, 128); x.fillStyle = '#e0243c'; for (let i = -2; i < 6; i++) { x.beginPath(); x.moveTo(0, i * 32); x.lineTo(64, i * 32 + 32); x.lineTo(64, i * 32 + 48); x.lineTo(0, i * 32 + 16); x.fill(); } }, { roughness: 0.15 });
+function swirl(x, w, a, b, turns, lw) { x.fillStyle = a; x.fillRect(0, 0, w, w); x.strokeStyle = b; x.lineCap = 'round'; x.lineWidth = w * lw; x.beginPath(); for (let i = 0; i <= 300; i++) { const t = i / 300, r = t * w * 0.52, q = t * turns * Math.PI * 2; x.lineTo(w / 2 + Math.cos(q) * r, w / 2 + Math.sin(q) * r); } x.stroke(); }
+const eyes = (g, y, z, w, s) => { for (const k of [-1, 1]) sph(g, 0x222222, k * w, y, z, s, true); };
+
+const CHOCO_BUILD = {
+  marshmallow(g) {
+    const c = pick([[CREAM, PINK], [CREAM, MINT], [PINK, CREAM], [CREAM, LEMON]]);
+    add(g, marshG(), c[0], 0, 0, 0, 1, 1, 1); add(g, marshG(), c[1], 0.02, 0.41, 0, 0.82, 0.9, 0.82).rotation.z = -0.07;
+    eyes(g, 0.64, 0.265, 0.085, 0.032); for (const k of [-1, 1]) sph(g, 0xff7f9c, 0.02 + k * 0.15, 0.575, 0.222, 0.036, true).scale.set(0.036, 0.024, 0.02);
+  },
+  candy(g) {
+    const v = pick([['r', '#ff4f6d', '#ffffff'], ['b', '#36a3ea', '#ffffff'], ['y', '#ffb524', '#fff3c2'], ['g', '#48bd72', '#f0ffe6']]), h = new THREE.Group(); g.add(h); h.position.y = 0.42; h.rotation.set(0.1, 0, 0.22);
+    const m = texMat('candy' + v[0], 128, 64, (x) => { x.fillStyle = v[1]; x.fillRect(0, 0, 128, 64); x.fillStyle = v[2]; for (let i = -4; i < 8; i++) { x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32 + 13, 0); x.lineTo(i * 32 + 77, 64); x.lineTo(i * 32 + 64, 64); x.fill(); } }, { roughness: 0.16 });
+    add(h, G.sph, m, 0, 0, 0, 0.36, 0.36, 0.36).rotation.z = Math.PI / 2;
+    const fan = turn('fan', (t, a) => [0.05 + 0.3 * Math.pow(t, 0.8) * (1 + 0.2 * Math.cos(8 * a)), t * 0.34], 48, 4); m.side = THREE.DoubleSide;
+    for (const k of [-1, 1]) add(h, fan, m, k * 0.32, 0, 0, 1, 1, 1).rotation.z = -k * Math.PI / 2;
+  },
+  cookie(g) {
+    const h = new THREE.Group(); g.add(h); h.position.y = 0.76; h.rotation.set(-0.35, 0, 0);
+    add(h, lathe('cook', [[0, 0], [0.66, 0], [0.75, 0.05], [0.78, 0.12], [0.74, 0.2], [0.6, 0.25], [0.3, 0.27], [0, 0.275]], 32), cookM(), 0, 0, -0.12, 1, 1, 1).rotation.x = Math.PI / 2;
+    put1(h, bake('chips', (put) => { for (const [x, y, s] of [[0, 0.05, 0.13], [0.36, 0.28, 0.12], [-0.34, 0.33, 0.11], [0.05, 0.5, 0.1], [-0.42, -0.12, 0.12], [0.44, -0.18, 0.1], [0.12, -0.4, 0.13], [-0.24, -0.47, 0.1], [0.2, 0.2, 0.07], [-0.12, -0.2, 0.08]]) put(lowS, 0x3b1a0c, x, y, 0.15 - Math.hypot(x, y) * 0.06, s, s * 0.85, s * 0.55, 0, 0, x * 3); }), dotMat);
+  },
+  lolli(g) {
+    const v = pick([['p', '#ff6f9f', '#fff4f8', PINK], ['o', '#ff9b36', '#fff3d6', LEMON], ['m', '#45c3a4', '#f0fff8', MINT], ['v', '#9a77e0', '#f8f0ff', GRAPE]]), m = texMat('lol' + v[0], 256, 256, (x, w) => swirl(x, w, v[1], v[2], 4, 0.055), { roughness: 0.12 });
+    cyl(g, 0xf6f2ea, 0, 1.0, 0, 0.07, 2.1);
+    const h = new THREE.Group(); g.add(h); h.position.y = 2.55; h.rotation.x = -0.12;
+    add(h, G.disc, m, 0, 0, 0.135, 0.83, 0.83, 1); add(h, G.disc, m, 0, 0, -0.135, 0.83, 0.83, 1).rotation.y = Math.PI;
+    add(h, G.lolE || (G.lolE = new THREE.TorusGeometry(0.83, 0.135, 12, 40)), v[3], 0, 0, 0, 1, 1, 1);
+    for (const k of [-1, 1]) add(g, G.cone, BERRY, k * 0.2, 1.6, 0.06, 0.17, 0.36, 0.09).rotation.z = k * Math.PI / 2; sph(g, BERRY, 0, 1.6, 0.08, 0.09);
+  },
+  donut(g) {
+    const h = new THREE.Group(); g.add(h); h.position.y = 1.72; h.rotation.x = 0.85;   // こちらへ起こして、穴を見せる
+    add(h, G.don || (G.don = new THREE.TorusGeometry(1.42, 0.78, 18, 44).rotateX(-Math.PI / 2)), biscM('donM', '#cf8a3e'), 0, 0, 0, 1, 0.92, 1);
+    const ice = turn('ice', (t, a) => { const lo = 0.05 + 0.2 * Math.sin(5 * a) * Math.cos(2 * a + 1), q = lo + t * (Math.PI - 0.1 - lo - 0.14 * Math.sin(7 * a)); return [1.42 + Math.cos(q) * 0.83, Math.sin(q) * 0.79]; }, 72, 14);
+    add(h, ice, pick([PINK, DARK, CREAM]), 0, 0, 0, 1, 1, 1).material.side = THREE.DoubleSide;
+    put1(h, bake('spr', (put) => { for (let i = 0; i < 52; i++) { const a = sr(0, 6.283), q = sr(0.6, 2.5), r = 1.42 + Math.cos(q) * 0.85; put(G.box, SPR[i % 6], Math.sin(a) * r, Math.sin(q) * 0.82, Math.cos(a) * r, 0.24, 0.075, 0.075, 0, sr(0, 6.28), sr(-0.3, 0.3)); } }), dotMat);
+  },
+  purin(g) {
+    add(g, lathe('dish', [[0, 0.1], [2.2, 0.12], [3.0, 0.4], [3.05, 0.48], [2.2, 0.26], [0, 0.24]], 40), DISH, 0, 0, 0, 1, 1, 1);
+    const h = new THREE.Group(); g.add(h); g.userData.jig = h; h.position.y = 0.24;
+    add(h, lathe('pud', [[0, 0], [2.42, 0], [2.52, 0.12], [2.3, 1.2], [1.98, 2.7], [1.86, 2.92], [0, 2.95]], 40), PUDD, 0, 0, 0, 1, 1, 1);
+    add(h, drip('kara', 1.93, 1.0, 6, 0.9), KARA, 0, 2.95, 0, 1.03, 1, 1.03);
+    whip(h, 0, 3.0, 0, 0.85); sph(h, BERRY, 0, 4.12, 0, 0.36); beam(h, LEAF, 0, 4.4, 0, 0.32, 5.0, 0, 0.045);
+  },
+  soft(g) {
+    add(g, G.softC || (G.softC = new THREE.CylinderGeometry(1.28, 0.12, 4.1, 28, 1).translate(0, 1.75, 0)), coneM(), 0, 0, 0, 1, 1, 1);
+    add(g, lathe('softR', [[1.2, 0], [1.5, 0.05], [1.55, 0.7], [1.42, 0.78], [1.3, 0.72]]), coneM(), 0, 3.45, 0, 1, 1, 1);
+    add(g, turn('softS', (t, a) => { const p = a + t * 4 * Math.PI * 2, b = Math.pow(Math.abs(Math.sin(p / 2)), 0.55); return [Math.pow(1 - t, 0.72) * 1.72 * (0.74 + 0.3 * b) + 0.005, t * 4.1]; }, 48, 64), pick([CREAM, PINK, MILK, MINT]), 0, 4.0, 0, 1, 1, 1);
+    add(g, G.cyl, cookM(), 0.95, 6.1, -0.2, 0.17, 2.6, 0.17).rotation.z = -0.35;
+  },
+  cake(g) {
+    const h = new THREE.Group(); g.add(h); h.rotation.y = 0.7; h.scale.setScalar(1.08);
+    if (!G.wed) { const s = new THREE.Shape(); s.moveTo(-5.4, 0); s.lineTo(4, 3.3); s.quadraticCurveTo(5, 0, 4, -3.3); s.closePath(); G.wed = new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 14 }).rotateX(-Math.PI / 2); spongeM().map.repeat.set(0.2, 0.2); }
+    const ly = (m, y, t, k) => add(h, G.wed, m, 0, y, 0, k || 1, t, k || 1);
+    add(h, G.cyl, DISH, 0, 0.12, 0, 5.7, 0.24, 5.7); ly(spongeM(), 0.24, 1.75); ly(CREAM, 1.99, 0.85, 1.012); ly(spongeM(), 2.84, 1.75); ly(CREAM, 4.59, 1.0, 1.03);
+    const cr = lathe('cutB', [[0, 0], [0.52, 0], [0.52, 0.12], [0, 0.12]], 18);   // 切り口の いちご
+    for (const k of [-1, 1]) for (let i = 0; i < 4; i++) { const x = -2.4 + i * 1.8, b = add(h, cr, i % 2 ? BERRY : 0xff7d8a, x, 2.42, k * (x + 5.4) * 0.355, 0.8, 1, 0.8); b.rotation.order = 'YXZ'; b.rotation.set(Math.PI / 2 * k, -k * 0.337, 0); }
+    whip(h, 3.4, 5.55, 1.7, 0.95); whip(h, 3.4, 5.55, -1.7, 0.95); whip(h, 3.9, 5.55, 0, 0.95); berry(h, 1.2, 5.6, 0, 2.1); whip(h, -2.0, 5.55, 0, 0.62);
+  },
+  roll(g) {
+    const h = new THREE.Group(); g.add(h); h.rotation.y = 0.42; h.position.y = 2.95;
+    const sk = texMat('rollS', 256, 128, (x) => { x.fillStyle = '#a9672f'; x.fillRect(0, 0, 256, 128); for (let i = 0; i < 700; i++) { x.fillStyle = 'rgba(80,38,10,.2)'; x.beginPath(); x.arc(sr(0, 256), sr(0, 128), sr(1, 3), 0, 7); x.fill(); } }, { roughness: 0.9 });
+    const face = texMat('rollF', 512, 512, (x, w) => {
+      swirl(x, w, '#f3cd84', '#fff8ea', 2.6, 0.085); for (let i = 0; i < 500; i++) { x.fillStyle = 'rgba(190,130,60,.18)'; x.beginPath(); x.arc(sr(0, w), sr(0, w), sr(1, 3), 0, 7); x.fill(); }
+      x.strokeStyle = '#a9672f'; x.lineWidth = 26; x.beginPath(); x.arc(w / 2, w / 2, w / 2 - 12, 0, 7); x.stroke(); x.fillStyle = '#d8182f'; for (const [a, b, r] of [[0.5, 0.46, 34], [0.33, 0.6, 26], [0.68, 0.62, 28]]) { x.beginPath(); x.arc(a * w, b * w, r, 0, 7); x.fill(); }
+    }, { roughness: 0.8 });
+    add(h, G.cyl, sk, 0, 0, -0.9, 2.95, 5.4, 2.95).rotation.x = Math.PI / 2; add(h, G.disc, face, 0, 0, 1.815, 2.95, 2.95, 1);
+    for (const z of [-2.7, -0.9, 0.9]) { whip(h, 0, 2.8, z, 0.95); berry(h, 0, 3.6, z, 0.85); }
+    add(h, G.box, DISH, 0, -2.86, -0.3, 6.6, 0.2, 8.4);
+  },
+  parfait(g) {
+    const glass = TX.glass || (TX.glass = new THREE.MeshStandardMaterial({ color: 0xe9f6ff, roughness: 0.03, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.6 }));
+    const r = (y) => y < 6 ? 1.6 + (y - 3.6) * 0.375 : 2.5 + (y - 6) * 0.143, lay = (c, y0, y1) => add(g, G['pf' + y0] || (G['pf' + y0] = new THREE.CylinderGeometry(r(y1) * 0.965, r(y0) * 0.965, y1 - y0, 28).translate(0, (y0 + y1) / 2, 0)), c, 0, 0, 0, 1, 1, 1);
+    lay(BERRY, 3.7, 5.0); lay(CREAM, 5.0, 6.3); lay(cookM(), 6.3, 7.5); lay(PINK, 7.5, 9.0); lay(CREAM, 9.0, 10.1); lay(MILK, 10.1, 11.4);
+    add(g, lathe('glass', [[0, 0], [2.6, 0], [2.7, 0.25], [0.7, 0.8], [0.45, 1.6], [0.5, 2.6], [1.6, 3.6], [2.5, 6.0], [3.3, 11.6]], 36), glass, 0, 0, 0, 1, 1, 1);
+    sph(g, PINK, -1.35, 12.4, 0.8, 1.85); sph(g, CREAM, 1.5, 12.3, 0.7, 1.75); sph(g, MILK, 0.1, 12.6, -1.3, 1.8); whip(g, 0, 13.2, 0.1, 1.9); sph(g, BERRY, 0, 15.7, 0.1, 0.72); beam(g, LEAF, 0, 16.2, 0.1, 0.7, 17.6, 0, 0.09);
+    add(g, G.cyl, cookM(), 2.0, 14.2, -0.9, 0.34, 6.4, 0.34).rotation.z = -0.3;
+    put1(g, bake('pfB', (put) => { for (let i = 0; i < 9; i++) { const a = i * 0.7; put(lowS, i % 3 ? 0xd8182f : 0x4a5cc4, Math.sin(a) * 3.0, 11.7, Math.cos(a) * 3.0, 0.55, 0.55, 0.55); } }), dotMat);
+  },
+  okashiie(g) {
+    const w = biscM('wall', '#b9733a'), r = biscM('roofB', '#7a4422', 1);
+    box(g, w, 0, 4, 0, 11, 8, 9);
+    if (!G.gab) { const s = new THREE.Shape(); s.moveTo(-5.5, 0); s.lineTo(5.5, 0); s.lineTo(0, 5.2); s.closePath(); G.gab = new THREE.ExtrudeGeometry(s, { depth: 9, bevelEnabled: false }).translate(0, 0, -4.5); }
+    add(g, G.gab, 0xb9733a, 0, 8, 0, 1, 1, 1);
+    for (const k of [-1, 1]) add(g, G.box, r, k * 3.2, 10.8, 0, 8.9, 0.7, 10.8).rotation.z = -k * 0.757;
+    // 屋根のふちのクリームと、グミのかざり
+    put1(g, bake('ieC', (put) => {
+      for (const k of [-1, 1]) for (let i = 0; i <= 9; i++) { const t = i / 9; for (const z of [-5.45, 5.45]) put(lowS, 0xfffaf0, k * (0.1 + t * 6.3), 14.0 - t * 6.0, z, 0.62, 0.55, 0.5); }
+      for (let i = 0; i <= 12; i++) put(lowS, 0xfffaf0, 0, 14.1, -5.4 + i * 0.9, 0.62, 0.55, 0.55);
+      for (const k of [-1, 1]) for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) put(lowS, SPR[(i + j * 2 + (k > 0 ? 1 : 0)) % 6], k * (1.35 + i * 1.45), 13.15 - i * 1.38, -3.6 + j * 2.4, 0.52, 0.52, 0.52);
+      for (let i = 0; i < 12; i++) put(lowS, 0xfffaf0, -5.6 + i * 1.02, 0.25, 4.6, 0.7, 0.45, 0.6);
+    }), dotMat);
+    box(g, DARK, 0, 2.2, 4.55, 2.9, 4.4, 0.3); add(g, G.disc, DARK, 0, 4.4, 4.71, 1.45, 1.45, 1); sph(g, LEMON, 0.9, 2.3, 4.8, 0.24, true);
+    for (const k of [-1, 1]) { box(g, 0xffe38a, k * 3.7, 4.5, 4.53, 2.0, 2.1, 0.1, true); box(g, 0xfffaf0, k * 3.7, 4.5, 4.6, 0.22, 2.3, 0.14, true); box(g, 0xfffaf0, k * 3.7, 4.5, 4.6, 2.3, 0.22, 0.14, true); box(g, 0xfffaf0, k * 3.7, 3.35, 4.65, 2.6, 0.4, 0.4, true); }
+    add(g, G.disc, 0xffe38a, 0, 9.7, 4.53, 0.95, 0.95, 1, true);
+    for (const k of [-1, 1]) add(g, G.cyl, caneM(), k * 5.6, 4, 4.7, 0.5, 8, 0.5);
+    box(g, r, 3.3, 13.4, -2, 1.7, 4, 1.7); whip(g, 3.3, 15.3, -2, 1.2);
+    for (const k of [-1, 1]) { cyl(g, 0xf6f2ea, k * 7.3, 1.6, 5.2, 0.14, 3.2); sph(g, k > 0 ? PINK : MINT, k * 7.3, 3.7, 5.2, 0.95); }
+  },
+  dancake(g) {
+    const tier = (key, r, y, h, c, ic) => { add(g, lathe('t' + key, [[0, 0], [r, 0], [r * 1.01, 0.3], [r, h - 0.7], [r * 0.95, h - 0.15], [r * 0.86, h], [0, h]], 44), c, 0, y, 0, 1, 1, 1); add(g, drip('d' + key, r, h * 0.52, Math.round(r * 1.2), 0.9), ic, 0, y + h, 0, 1, 1, 1); };
+    add(g, lathe('stand', [[0, 0], [5, 0], [5.2, 0.5], [2, 1.2], [1.8, 2.2], [10.6, 2.6], [10.9, 3.0], [10.6, 3.3], [0, 3.2]], 44), DISH, 0, 0, 0, 1, 1, 1);
+    tier('a', 9, 3.2, 6, CREAM, PINK); tier('b', 6.4, 9.2, 5.2, PINK, CREAM); tier('c', 3.9, 14.4, 4.4, CREAM, DARK);
+    put1(g, bake('dcW', (put) => { for (const [n, r, y, s] of [[26, 9.3, 3.2, 1.05], [18, 6.7, 9.2, 0.9], [12, 4.2, 14.4, 0.75]]) for (let i = 0; i < n; i++) { const a = i / n * 6.283; put(whipG(), 0xfff6e6, Math.sin(a) * r, y, Math.cos(a) * r, s, s, s); } }), roughMat);
+    put1(g, bake('dcB', (put) => { for (const [n, r, y] of [[13, 7.7, 9.4], [9, 5.2, 14.6]]) for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * 6.283; put(berryG(), i % 3 ? 0xd2142c : 0xffd23f, Math.sin(a) * r, y, Math.cos(a) * r, 1.0, 1.0, 1.0); } }), dotMat);
+    berry(g, 0, 18.9, 0, 2.3);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 + 0.3; cyl(g, [PINK, SODA, LEMON, MINT, GRAPE][i], Math.sin(a) * 2.7, 20, Math.cos(a) * 2.7, 0.19, 2.6); add(g, G.sph, 0xffe38a, Math.sin(a) * 2.7, 21.7, Math.cos(a) * 2.7, 0.24, 0.5, 0.24, true); }
+  },
+  fountain(g) {
+    const bowl = lathe('bowl', [[0, 0], [0.55, 0.02], [0.92, 0.16], [1, 0.3], [0.95, 0.31], [0.85, 0.22], [0, 0.2]], 44), STEEL = 0x8b96a5;
+    // 皿のふちから下の皿へ、つやつやのチョコが何本も流れ落ちる
+    const TI = [[7.4, 14, 4.8], [4.8, 22, 15.6], [2.7, 28.5, 23]], fall = bake('fall', (put) => { for (const [r, y, y0] of TI) { const n = Math.round(r * 2.6 + 4), top = y + r * 0.3; for (let i = 0; i < n; i++) { const a = i / n * 6.283, w = 1.12 + 0.1 * Math.sin(i * 2.3), P = [[0.86, top + 0.15], [1.02, top + 0.05], [w, top - (top - y0) * 0.3], [w + 0.08, y0 - 0.3]].map(([k, h]) => new THREE.Vector3(Math.sin(a) * r * k, h, Math.cos(a) * r * k)); put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 10, 0.62 + 0.14 * Math.sin(i * 1.7), 7), 0x7d4526, 0, 0, 0, 1, 1, 1); } } });
+    cyl(g, STEEL, 0, 1, 0, 9, 2); add(g, bowl, STEEL, 0, 1.5, 0, 13, 13, 13); add(g, G.cyl, DARK, 0, 4.7, 0, 12.1, 0.5, 12.1);
+    for (const [r, y] of TI) { add(g, bowl, STEEL, 0, y, 0, r, r * 0.9, r); add(g, G.sph, MILK, 0, y + r * 0.24, 0, r * 0.98, r * 0.16, r * 0.98); }
+    put1(g, fall, TX.fallM || (TX.fallM = Object.assign(dotMat.clone(), { roughness: 0.14 })));
+    cyl(g, STEEL, 0, 15, 0, 1.6, 28); add(g, turn('dome', (t, a) => [Math.sqrt(Math.max(0, 1 - t * t)) * (1 + 0.03 * Math.sin(9 * a)), t], 40, 10), MILK, 0, 29, 0, 2.6, 4.2, 2.6);
+    put1(g, bake('foB', (put) => { for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; if (i % 3 === 2) put(marshG(), i % 2 ? 0xfff4e0 : 0xff9dbb, Math.sin(a) * 11.6, 5, Math.cos(a) * 11.6, 4, 4, 4, 0.3, a, 0); else put(berryG(), 0xd2142c, Math.sin(a) * 11.4, 4.9, Math.cos(a) * 11.4, 2.3, 2.3, 2.3, 0.3, a, 0); } }), dotMat);
+  },
+  oshiro(g) {
+    const w = biscM('casW', '#e3ae6a', 1), roof = coneM(); w.map.repeat.set(2, 2);
+    const twr = (x, z, r, h, rh, c) => { add(g, G.cyl, w, x, h / 2, z, r, h, r); add(g, lathe('rim', [[0.95, 0], [1.2, 0.05], [1.26, 0.3], [1.1, 0.42], [0, 0.42]], 24), c, x, h - r * 0.2, z, r, r, r); add(g, G.cone, roof, x, h + rh / 2 + r * 0.2, z, r * 1.22, rh, r * 1.22); sph(g, c, x, h + rh + r * 0.25, z, r * 0.24); };
+    box(g, w, 0, 9, 0, 27, 18, 24); box(g, w, 0, 24, -1, 17, 14, 15);
+    for (const sx of [-1, 1]) { twr(sx * 14, 11, 4.4, 24, 11, PINK); twr(sx * 14, -11, 4.4, 28, 11, MINT); twr(sx * 8.4, 5.6, 2.6, 34, 8, LEMON); }
+    twr(0, -2, 5.4, 41, 14, PINK);
+    // 城壁の上の しぼったクリームと、窓・かざり
+    put1(g, bake('osW', (put) => { const wg = whipG(); for (let i = 0; i < 9; i++) for (const z of [12, -12]) put(wg, 0xfff6e6, -10 + i * 2.5, 17.9, z, 1.35, 1.6, 1.35); for (let i = 0; i < 7; i++) for (const z of [6.5, -8.5]) put(wg, 0xfff6e6, -7.4 + i * 2.47, 30.9, z, 1.25, 1.5, 1.25); for (let i = 0; i < 8; i++) for (const k of [-1, 1]) put(wg, 0xfff6e6, k * 13.4, 17.9, -9 + i * 2.6, 1.3, 1.5, 1.3); }), roughMat);
+    put1(g, bake('osG', (put) => { for (let i = 0; i < 10; i++) put(lowS, SPR[i % 6], -11.3 + i * 2.5, 14.6, 12.1, 0.85, 0.85, 0.5); for (let i = 0; i < 6; i++) put(lowS, SPR[(i + 2) % 6], -6.3 + i * 2.5, 28.4, 6.6, 0.75, 0.75, 0.5); }), dotMat);
+    put1(g, bake('osL', (put) => { for (const k of [-1, 1]) { put(G.box, 0xffd873, k * 8, 9, 12.1, 2.4, 3.6, 0.2); put(G.box, 0xffd873, k * 4, 23.5, 6.6, 1.9, 3.4, 0.2); put(G.box, 0xffd873, k * 14, 17, 15.35, 1.5, 3, 0.2); put(G.box, 0xffd873, k * 14, 9, 15.35, 1.5, 3, 0.2); } put(G.box, 0xffd873, 0, 36, 3.35, 2, 3.4, 0.3); }), glowMat);
+    box(g, DARK, 0, 4.4, 12.2, 6.4, 8.8, 0.7); add(g, G.cyl, DARK, 0, 8.8, 12.2, 3.2, 0.7, 3.2).rotation.x = Math.PI / 2;
+    for (let i = -1; i <= 1; i++) box(g, KARA, i * 2, 5, 12.6, 0.25, 9, 0.2, true);
+    for (const k of [-1, 1]) add(g, G.cyl, caneM(), k * 4.3, 6.2, 12.9, 0.75, 12.4, 0.75);
+    beam(g, 0xf6f2ea, 0, 55, -2, 0, 63, -2, 0.25); box(g, BERRY, 2.1, 61.2, -2, 4, 2.6, 0.2);
+  },
+};
+// かたいアメ（岩のかわり。割れない）：切り口のある、つやつやの大きなアメ
+const HARD = [0x7b3ff2, 0x1f8f7a, 0xc2255c].map((c) => { const m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.12, roughness: 0.07, flatShading: true, envMapIntensity: 1.5 }); m.userData.sh = true; return m; });
+function mkHard(ob, s) {
+  const m = pick(HARD), k = G.gem || (G.gem = new THREE.IcosahedronGeometry(1, 0)); add(ob.g, k, m, 0, s * 0.5, 0, s, s * 0.95, s).rotation.set(rnd(0, 3), rnd(0, 3), rnd(0, 3));
+  add(ob.g, k, m, s * 0.75, s * 0.24, s * 0.25, s * 0.5, s * 0.5, s * 0.5).rotation.set(rnd(0, 3), rnd(0, 3), 0); add(ob.g, k, m, -s * 0.7, s * 0.2, s * 0.3, s * 0.4, s * 0.45, s * 0.4).rotation.set(rnd(0, 3), rnd(0, 3), 0);
+}
+// ころがるアメ玉：しまもようなので、転がっているのが分かる
+const rollM = () => texMat('rollC', 256, 128, (x) => { x.fillStyle = '#fff6f2'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#d3203c'; for (let i = 0; i < 6; i++) { x.beginPath(); for (let y = 0; y <= 128; y += 8) x.lineTo(i * 42.7 + Math.sin(y / 128 * Math.PI) * 26, y); for (let y = 128; y >= 0; y -= 8) x.lineTo(i * 42.7 + 21 + Math.sin(y / 128 * Math.PI) * 26, y); x.fill(); } }, { roughness: 0.08 });
+// 金の包みのコインチョコ
+const coinM = () => texMat('coin', 256, 256, (x, w) => { x.fillStyle = '#ffc62e'; x.fillRect(0, 0, w, w); x.strokeStyle = '#a86a00'; x.lineWidth = 9; x.beginPath(); x.arc(w / 2, w / 2, 98, 0, 7); x.stroke(); x.fillStyle = '#b87800'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 30 : 70, a = i * Math.PI / 5 - Math.PI / 2; x.lineTo(w / 2 + Math.cos(a) * r, w / 2 + Math.sin(a) * r); } x.fill(); }, { roughness: 0.24, metalness: 0.9 });
+function mkCoin(ob, s) { const h = new THREE.Group(); ob.g.add(h); h.position.y = s * 0.85; h.rotation.set(-0.15, 0.35, 0); add(h, G.cyl, 0xffc933, 0, 0, 0, s * 0.8, s * 0.2, s * 0.8).rotation.x = Math.PI / 2; for (const k of [0, Math.PI]) add(h, G.disc, coinM(), 0, 0, k ? -s * 0.102 : s * 0.102, s * 0.74, s * 0.74, 1).rotation.y = k; ob.spin = h; }
+Object.assign(BUILD, CHOCO_BUILD);
+
+// ----- 限定の物（月550円〜）。雪山の物と同じ作りで、少しだけ手をかける -----
+const MEMBER_BUILD = {
+  yeti(g) {
+    const FUR = 0xe9f1fa, SKIN = 0x7ea6cf;
+    // 毛なみ：先のとがった毛のたばを、体じゅうに下向きに生やす
+    put1(g, bake('yetiF', (put) => {
+      const tuft = new THREE.ConeGeometry(1, 1, 5), v = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler(), Y = new THREE.Vector3(0, 1, 0);
+      const fur = (cx, cy, cz, rx, ry, rz, n, s, skip) => {
+        put(G.sph, FUR, cx, cy, cz, rx, ry, rz);
+        for (let i = 0; i < n; i++) { const u = 1 - 2 * (i + 0.5) / n, a = i * 2.39996, w = Math.sqrt(1 - u * u); v.set(Math.cos(a) * w, u, Math.sin(a) * w); if (skip && skip(v)) continue; const x = cx + v.x * rx, y = cy + v.y * ry, z = cz + v.z * rz; v.y -= 0.9; e.setFromQuaternion(q.setFromUnitVectors(Y, v.normalize())); put(tuft, i % 4 ? FUR : 0xcddceb, x, y, z, s * 0.42, s, s * 0.42, e.x, e.y, e.z); }
+      };
+      fur(0, 1.0, 0, 0.66, 0.74, 0.52, 130, 0.3); fur(0, 1.86, 0.05, 0.44, 0.42, 0.4, 70, 0.22, (d) => d.z > 0.55 && Math.abs(d.x) < 0.62 && d.y < 0.55 && d.y > -0.6);
+      for (const k of [-1, 1]) { fur(k * 0.28, 0.28, 0.02, 0.24, 0.32, 0.25, 26, 0.2); fur(k * 0.78, 1.62, 0.1, 0.19, 0.36, 0.2, 30, 0.2); fur(k * 0.9, 2.05, 0.18, 0.17, 0.3, 0.18, 26, 0.18); }
+    }), roughMat);
+    sph(g, SKIN, 0, 1.84, 0.27, 1).scale.set(0.29, 0.27, 0.2); eyes(g, 1.93, 0.455, 0.105, 0.045); box(g, 0x222222, 0, 1.75, 0.46, 0.22, 0.05, 0.03, true); for (const k of [-1, 1]) add(g, G.cone, WHITE, k * 0.07, 1.735, 0.475, 0.025, -0.08, 0.025, true);
+    for (const k of [-1, 1]) { sph(g, SKIN, k * 0.95, 2.36, 0.22, 0.15); add(g, G.cone, 0x5b5148, k * 0.27, 2.28, 0.05, 0.09, 0.34, 0.09).rotation.z = -k * 0.5; add(g, G.sph, SKIN, k * 0.3, 0.07, 0.2, 0.2, 0.09, 0.32); }
+  },
+  kamakura(g) {
+    const bl = texMat('kamaM', 512, 256, (x) => { x.fillStyle = '#f7faff'; x.fillRect(0, 0, 512, 256); x.lineWidth = 3; x.strokeStyle = 'rgba(120,150,190,.55)'; for (let j = 0; j < 9; j++) { const y = 128 - j * 15; x.beginPath(); x.moveTo(0, y); x.lineTo(512, y); x.stroke(); for (let i = 0; i < 13; i++) { const u = (i + (j % 2) * 0.5) * 39.4; x.beginPath(); x.moveTo(u, y); x.lineTo(u, y - 15); x.stroke(); } } }, { roughness: 0.95 });
+    add(g, G.dome2 || (G.dome2 = new THREE.SphereGeometry(1, 36, 22)), bl, 0, 0, 0, 2.1, 2.15, 2.1);
+    // 入口：雪のわく → 明るい中 → 中のこたつと、もち
+    const arch = G.arch || (G.arch = (() => { const s = new THREE.Shape(); s.moveTo(-1, 0); s.lineTo(-1, 0.75); s.absarc(0, 0.75, 1, Math.PI, 0, true); s.lineTo(1, 0); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false, curveSegments: 18 }); })());
+    add(g, arch, WHITE, 0, 0, 1.35, 1.02, 0.98, 1.0); [0xd9762a, 0xf59c3e, 0xffc46b].forEach((c, i) => add(g, arch, TX['kamaIn' + i] || (TX['kamaIn' + i] = new THREE.MeshBasicMaterial({ color: c })), 0, 0, 1.38 + i * 0.01, 0.78 - i * 0.13, 0.8 - i * 0.12, 0.99));
+    box(g, WOOD, 0, 0.36, 2.4, 0.86, 0.07, 0.3); box(g, 0xc8402f, 0, 0.17, 2.38, 0.95, 0.34, 0.2); for (const [x, y, r] of [[-0.18, 0.46, 0.11], [0.12, 0.45, 0.1], [0.12, 0.57, 0.07]]) sph(g, WHITE, x, y, 2.44, r, true).scale.y = r * 0.7;
+    for (const k of [-1, 1]) { cyl(g, 0x5a3418, k * 1.45, 0.45, 1.75, 0.05, 0.9); add(g, G.sph, 0xffe38a, k * 1.45, 1.02, 1.75, 0.2, 0.26, 0.2, true); cyl(g, 0x5a3418, k * 1.45, 1.27, 1.75, 0.09, 0.05); }
+  },
+  setsujosha(g) {
+    const RED = 0xe2472f, BK = 0x2b3038;
+    // 丸いはしの、幅の広いキャタピラ
+    put1(g, bake('trk', (put) => {
+      for (const k of [-1, 1]) {
+        const x = k * 1.35; put(G.box, BK, x, 0.55, 0, 1.0, 0.9, 3.4); for (const z of [-1.7, 1.7]) put(G.cyl, BK, x, 0.55, z, 0.45, 1.0, 0.45, 0, 0, Math.PI / 2);
+        for (let i = 0; i < 9; i++) for (const y of [1.02, 0.08]) put(G.box, 0x59626e, x, y, -1.7 + i * 0.425, 1.06, 0.08, 0.16);
+        for (let i = 0; i < 4; i++) put(G.cyl, 0xaab4c0, x + k * 0.45, 0.5, -1.3 + i * 0.87, 0.3, 0.16, 0.3, 0, 0, Math.PI / 2);
+      }
+    }), roughMat);
+    box(g, RED, 0, 1.15, -0.1, 2.3, 0.8, 3.7); box(g, 0x222222, 0, 2.2, 0.45, 2.1, 1.35, 1.9); box(g, RED, 0, 2.95, 0.4, 2.3, 0.2, 2.15); box(g, 0xcfeaff, 0, 2.25, 1.42, 1.9, 1.05, 0.04, true);
+    for (const k of [-1, 1]) { box(g, 0xcfeaff, k * 1.07, 2.25, 0.5, 0.04, 1.0, 1.5, true); box(g, RED, k * 1.02, 2.2, 1.4, 0.14, 1.4, 0.14); }
+    box(g, 0xffd23f, 0, 1.75, -1.25, 2.1, 0.5, 1.2); cyl(g, 0x8b96a5, 0.8, 2.3, -1.0, 0.09, 1.0);
+    // 前のブレード（雪をおす板）と、おした雪
+    box(g, 0xffd23f, 0, 0.68, 2.75, 3.9, 1.15, 0.14).rotation.x = -0.2; for (const k of [-1, 1]) { box(g, 0xffd23f, k * 2.1, 0.68, 2.95, 0.12, 1.1, 0.6); beam(g, 0x8b96a5, k * 0.8, 0.7, 1.7, k * 0.8, 0.7, 2.7, 0.1); }
+    for (const [x, r] of [[-1.3, 0.45], [-0.5, 0.55], [0.35, 0.5], [1.2, 0.46]]) sph(g, WHITE, x, 0.12, 3.15, r);
+    for (const k of [-1, 1]) add(g, G.sph, 0xffe38a, k * 0.75, 3.14, 1.35, 0.17, 0.17, 0.12, true); sph(g, 0xff9b2e, 0, 3.16, 0.1, 0.17);
+  },
+  tree(g) {
+    // 星・玉・電気のかざりが付いた、大きなツリー
+    const bough = (key, r, h) => turn(key, (t, a) => [r * Math.pow(1 - t, 0.85) * (1 + 0.1 * Math.cos(9 * a) * (1 - t)) * (t < 0.06 ? 0.72 + t * 4.6 : 1), h * t - (1 - t) * 0.35 * Math.abs(Math.cos(4.5 * a))], 54, 8), L = [[4.0, 4.6, 1.6], [3.2, 4.0, 4.4], [2.35, 3.5, 6.9], [1.5, 2.9, 9.2]];
+    cyl(g, WOOD, 0, 0.9, 0, 0.6, 1.8); L.forEach(([r, h, y], i) => { add(g, bough('bg' + i, r, h), i % 2 ? 0x1f7a46 : 0x186a3c, 0, y, 0, 1, 1, 1).material.side = THREE.DoubleSide; });
+    const spot = (put, n, k, off, big, cols) => L.forEach(([r, h, y], j) => { const m = Math.round(n * r / 4); for (let i = 0; i < m; i++) { const a = (i + off + j * 0.37) / m * 6.283, rr = r * Math.pow(1 - k, 0.85) * 1.04; put(lowS, cols[(i + j) % cols.length], Math.sin(a) * rr, y + h * k - 0.1, Math.cos(a) * rr, big, big, big); } });
+    put1(g, bake('trO', (put) => { spot(put, 12, 0.1, 0, 0.34, [0xd8182f, 0xffc933, 0x2f6fd0, 0xd8182f, 0xe9eef5]); spot(put, 8, 0.42, 0.5, 0.27, [0xffc933, 0xd8182f, 0xe9eef5]); }), dotMat);
+    put1(g, bake('trL', (put) => { spot(put, 26, 0.24, 0.2, 0.12, [0xfff2a8, 0xffd36b]); spot(put, 18, 0.55, 0.1, 0.1, [0xfff2a8, 0xff9e7a]); }), glowMat);
+    put1(g, bake('trS', (put) => { for (let i = 0; i < 5; i++) { const a = i * 1.2566; put(G.cone, 0xffd23f, Math.sin(a) * 0.55, 12.6 + Math.cos(a) * 0.55, 0, 0.32, 0.95, 0.2, 0, 0, -a); } put(lowS, 0xffd23f, 0, 12.6, 0, 0.45, 0.45, 0.25); }), glowMat);
+    for (const [x, z, s, c, d] of [[-2.3, 2.6, 1.5, 0xd33a2c, 0xffe14d], [0.5, 3.4, 1.1, 0x2f6fd0, 0xffffff], [2.5, 2.4, 1.35, 0xf2f2f2, 0xd8182f]]) { box(g, c, x, s / 2, z, s, s, s); box(g, d, x, s / 2, z, s * 1.02, s * 1.02, s * 0.2, true); box(g, d, x, s / 2, z, s * 0.2, s * 1.02, s * 1.02, true); for (const k of [-1, 1]) add(g, G.sph, d, x + k * s * 0.16, s * 1.1, z, s * 0.2, s * 0.12, s * 0.1, true); }
+  },
+  rocket(g) {
+    const RED = 0xe2472f, STEEL = 0x8b96a5;
+    add(g, lathe('rkt', [[0, 10], [5.2, 10], [6.2, 14], [7.6, 30], [7.8, 46], [7.2, 62], [5.9, 74], [4.4, 82]], 40), 0xeef2f6, 0, 0, 0, 1, 1, 1); add(g, lathe('nose', [[4.42, 82], [3.0, 88], [1.4, 92.5], [0.4, 95], [0, 95.4]], 40), RED, 0, 0, 0, 1, 1, 1); cyl(g, RED, 0, 97, 0, 0.22, 5);
+    add(g, lathe('band', [[7.72, 30], [7.95, 31], [8.02, 36], [7.86, 37]], 40), RED, 0, 0, 0, 1, 1, 1);
+    for (const [y, r, z] of [[64, 2.3, 7.0], [50, 1.7, 7.7]]) { add(g, G.cyl, STEEL, 0, y, z - 0.1, r * 1.25, 0.9, r * 1.25).rotation.x = Math.PI / 2 - 0.05; add(g, G.sph, 0x7fb2d9, 0, y, z + 0.25, r, r, 0.6, true); }
+    const fin = G.fin || (G.fin = (() => { const s = new THREE.Shape(); s.moveTo(0, 30); s.quadraticCurveTo(9, 25, 11, 0); s.lineTo(7.5, 3); s.quadraticCurveTo(4, 9, 0, 9); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: 1.4, bevelEnabled: true, bevelSize: 0.3, bevelThickness: 0.3, bevelSegments: 2, curveSegments: 12 }).translate(5.6, 0, -0.7); })());
+    for (let i = 0; i < 4; i++) add(g, fin, RED, 0, 0, 0, 1, 1, 1).rotation.y = i * Math.PI / 2 + Math.PI / 4;
+    add(g, lathe('noz', [[2.2, 11], [2.8, 9], [4.4, 5.5], [4.2, 5.4], [0, 9]], 28), 0x444b57, 0, 0, 0, 1, 1, 1);
+    // 発射台の塔と、足もとのけむり
+    put1(g, bake('rkT', (put) => {
+      const X = 17, w = 3, R2 = 0xc0472f; for (const a of [-1, 1]) for (const b of [-1, 1]) put(G.box, R2, X + a * w, 38, b * w - 4, 0.8, 76, 0.8);
+      for (let y = 6; y <= 76; y += 10) for (const b of [-1, 1]) { put(G.box, R2, X, y, b * w - 4, 6.4, 0.7, 0.7); put(G.box, R2, X, y + 5, b * w - 4, 0.45, 11, 0.45, 0, 0, (y / 10 | 0) % 2 ? 0.55 : -0.55); put(G.box, R2, X + b * w, y, -4, 0.7, 0.7, 6.4); }
+      for (const y of [40, 66]) put(G.box, 0x9aa5b2, 11, y, -3, 9, 1.2, 1.6); put(G.box, 0x6f7a88, 5, 1.2, -1, 34, 2.4, 26);
+    }), roughMat);
+    put1(g, bake('rkS', (put) => { for (let i = 0; i < 13; i++) { const a = i / 13 * 6.283, r = 10 + (i % 3) * 2.2; put(G.sph, i % 2 ? 0xffffff : 0xe3e9f0, Math.sin(a) * r, 2.6 + (i % 2) * 1.4, Math.cos(a) * r, 5 - (i % 3), 4 - (i % 3) * 0.8, 5 - (i % 3)); } }), roughMat);
+  },
+};
+function mkMem(t, x, z) {   // ふつうの物のかわりに、ときどき限定の物を出す。出さない時は null
+  if (!S.lv || W.sweet) return null;
+  const T = MEMBER_THINGS.find((m) => m.after === TIERS[t].id); if (!T || !chance(MEMBER_RATE)) return null;
+  const ob = mkObj('thing', x, z, { tier: t, need: T.need, name: T.name, grow: T.grow, rHit: T.rHit, rEat: T.rEat, mem: T.id });
+  MEMBER_BUILD[T.id](ob.g); ob.g.rotation.y = rnd(-0.35, 0.35); if (T.need > S.D) addRing(ob, ringR(T.rHit));
+  if (T.walk) { ob.sp = rnd(0.8, 1.5); ob.ph = rnd(0, 6); ob.amp = rnd(2, 4.5); }
+  return ob;
+}
+
+// ----- 雪玉の着せかえ -----
+const ballGeo = ballMesh.geometry;
+function chocoTex(x, w, h) {
+  x.fillStyle = '#5a2d17'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 46; i++) { x.fillStyle = i % 2 ? 'rgba(130,78,44,.5)' : 'rgba(52,22,9,.5)'; x.beginPath(); x.ellipse(sr(0, w), sr(0, h), sr(14, 44), sr(5, 16), sr(-0.5, 0.5), 0, 7); x.fill(); }
+  // ホワイトチョコの線と、くだいたナッツ（転がっているのが見えるように）
+  x.strokeStyle = '#fff0d8'; x.lineWidth = 7; x.lineJoin = 'round'; for (const k of [0.28, 0.62]) { x.beginPath(); for (let i = 0; i <= 16; i++) x.lineTo(i / 16 * w, h * k + (i % 2 ? 26 : -8)); x.stroke(); }
+  for (let i = 0; i < 90; i++) { x.fillStyle = i % 3 ? '#d79a55' : '#f0c98c'; x.beginPath(); x.ellipse(sr(0, w), sr(0, h), sr(2.5, 6), sr(2, 4), sr(0, 3), 0, 7); x.fill(); }
+}
+const BALLS = {
+  yuki: { mat: () => ballMat, shard: WHITE },
+  choco: { mat: () => texMat('chocoB', 512, 256, chocoTex, { roughness: 0.34 }), shard: MILK },
+  mikan: {
+    mat: () => { const m = texMat('mikanB', 512, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#f08a12'); g.addColorStop(0.5, '#ff9c1e'); g.addColorStop(1, '#f5870c'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 1500; i++) { x.fillStyle = i % 3 ? 'rgba(190,90,0,.3)' : 'rgba(255,205,110,.42)'; x.beginPath(); x.arc(sr(0, w), sr(0, h), sr(0.7, 1.8), 0, 7); x.fill(); } }, { roughness: 0.42 }); m.bumpMap = m.map; m.bumpScale = 2; return m; }, shard: 0xff9a24,
+    // へた・葉っぱ・おしりのへそ。転がると、くるくる回って見える
+    kids(g) {
+      add(g, turn('mkT', (t, a) => [t * 0.36 * (0.72 + 0.28 * Math.cos(5 * a)), 0.085 - t * t * 0.09], 50, 5), 0x5f9b3a, 0, 0.965, 0, 1, 1, 1).material.side = THREE.DoubleSide; cyl(g, 0x6b5a2a, 0, 1.1, 0, 0.05, 0.16);
+      const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(0.24, 0.26, 0, 0.72); s.quadraticCurveTo(-0.24, 0.26, 0, 0); const l = add(g, G.leafM || (G.leafM = new THREE.ShapeGeometry(s, 10)), LEAF, 0.02, 1.09, 0, 1, 1, 1); l.rotation.set(-1.2, 0, -1.2); l.material.side = THREE.DoubleSide;
+      add(g, G.disc, 0xc9760f, 0, -1.002, 0, 0.07, 0.07, 1, true).rotation.x = Math.PI / 2;
+    },
+  },
+  keito: {
+    mat: () => { const m = texMat('keitoB', 512, 256, (x, w, h) => { x.fillStyle = '#c93556'; x.fillRect(0, 0, w, h); x.lineCap = 'round'; for (let i = 0; i < 46; i++) { const y = i / 46 * (h + 60) - 30; for (const [c, lw, o] of [['#8d1b38', 6, 0], ['#ee6f8c', 2.6, -1.4]]) { x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); for (let u = 0; u <= w; u += 16) x.lineTo(u, y + o + Math.sin(u / w * Math.PI * 2) * 22); x.stroke(); } } }, { roughness: 1 }); m.bumpMap = m.map; m.bumpScale = 5; return m; }, shard: 0xd8486a,
+    // 向きのちがう糸のたばを、玉のまわりに本当に巻きつける
+    kids(g) {
+      const m = texMat('ito', 32, 32, (x) => { x.fillStyle = '#dc4d6d'; x.fillRect(0, 0, 32, 32); for (const [c, w, o] of [['#8d1b38', 6, 0], ['#ff9db0', 3, 8]]) { x.strokeStyle = c; x.lineWidth = w; for (let i = -32 + o; i < 64; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 32, 32); x.stroke(); } } }, { roughness: 1 }); m.map.repeat.set(90, 1);
+      const T = G.ito || (G.ito = new THREE.TorusGeometry(1, 0.032, 6, 72));
+      for (const [rx, ry, n] of [[0.5, 0.3, 7], [1.75, 0.9, 7], [0.2, 1.7, 6], [2.4, 2.2, 6], [1.2, -0.7, 6]]) for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 0.062, r = Math.sqrt(1.01 - o * o), h = new THREE.Group(); g.add(h); h.rotation.set(rx, ry, 0); add(h, T, m, 0, 0, o, r, r, 1); }
+    },
+  },
+  koori: {
+    mat: () => texMat('kooriB', 512, 256, (x, w, h) => {
+      x.fillStyle = '#86c9f2'; x.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(40,120,200,${sr(0.12, 0.35)})`; x.beginPath(); x.ellipse(sr(0, w), sr(0, h), sr(12, 46), sr(6, 24), sr(0, 3), 0, 7); x.fill(); }
+      x.strokeStyle = 'rgba(255,255,255,.95)'; for (let i = 0; i < 30; i++) { let a = sr(0, w), b = sr(0, h), q = sr(0, 6.28); x.lineWidth = sr(1.5, 4.5); x.beginPath(); x.moveTo(a, b); for (let k = 0; k < 5; k++) { q += sr(-0.7, 0.7); a += Math.cos(q) * sr(10, 26); b += Math.sin(q) * sr(10, 26); x.lineTo(a, b); } x.stroke(); }
+    }, { roughness: 0.03, transparent: true, opacity: 0.55, envMapIntensity: 1.5 }), shard: 0xbfe6ff,
+    // 中に、小さな雪だるまが こおっている
+    kids(g) { const h = new THREE.Group(); g.add(h); h.scale.setScalar(1.15); h.position.y = -0.62; BUILD.yukidaruma(h); },
+  },
+  mirror: {
+    geo: () => G.mir || (G.mir = new THREE.SphereGeometry(1, 30, 18)),
+    mat: () => texMat('mirB', 960, 576, (x) => { for (let j = 0; j < 18; j++) for (let i = 0; i < 30; i++) { const v = Math.round(sr(150, 255)); x.fillStyle = '#4c5564'; x.fillRect(i * 32, j * 32, 32, 32); x.fillStyle = `rgb(${v},${v},${Math.min(255, v + 12)})`; x.fillRect(i * 32 + 2, j * 32 + 2, 28, 28); } }, { roughness: 0.05, metalness: 1, flatShading: true, envMapIntensity: 1.7 }), shard: 0xdfe8f5,
+    // 雪の上にちらばる、色とりどりの光
+    fx(g) { const m = TX.mirF || (TX.mirF = [0xff5fa8, 0x55c8ff, 0xffe14d, 0x8dff9c, 0xc58bff].map((c) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.8, depthWrite: false }))); for (let i = 0; i < 30; i++) { const a = i * 2.39996, r = 1.0 + Math.sqrt(i / 30) * 2.6, d = add(g, G.disc, m[i % 5], Math.sin(a) * r, 0, Math.cos(a) * r, 0.15 + (i % 3) * 0.05, 0.12 + (i % 2) * 0.04, 1, true); d.rotation.x = -Math.PI / 2; d.rotation.z = a; } },
+  },
+};
+const skinFx = new THREE.Group(); scene.add(skinFx);
+let BL = BALLS.yuki, ballId = 'yuki';
+function dress(id) {   // 玉の見た目を切りかえる
+  if (id === ballId) return; ballId = id; BL = BALLS[id];
+  ballMesh.material = BL.mat(); ballMesh.geometry = BL.geo ? BL.geo() : ballGeo; ballMesh.clear(); skinFx.clear(); if (BL.kids) BL.kids(ballMesh); if (BL.fx) BL.fx(skinFx);
+}
+
+// ----- お菓子の国の舞台：空・地面 -----
+function sweetSky() {   // わたあめの雲と、遠くのクリームの丘
+  const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#6fb7ee'); g.addColorStop(0.55, '#a9d6f5'); g.addColorStop(0.85, '#fbd9e0'); g.addColorStop(1, '#f7d9cf'); x.fillStyle = g; x.fillRect(0, 0, 2048, 1024); x.fillStyle = '#f7d9cf'; x.fillRect(0, 511, 2048, 513);
+  // わたあめ：小さな玉をたくさん重ねる。下は影の色、上は日の当たった色
+  const cloud = (cx, cy, s, lo, hi) => { for (const [c, dy, k, n] of [[lo, 0.1, 1, 60], [hi, -0.08, 0.82, 90]]) for (let i = 0; i < n; i++) { const u = sr(-1, 1) * sr(0.3, 1), px = cx + u * s * 1.9, py = cy + (dy - sr(0, 0.75) * (1 - u * u)) * s, r = s * sr(0.13, 0.3) * k, q = x.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, `rgba(${c},.5)`); q.addColorStop(0.55, `rgba(${c},.34)`); q.addColorStop(1, `rgba(${c},0)`); x.fillStyle = q; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); } };
+  for (let i = 0; i < 17; i++) { const p = i % 3 === 1; cloud(i * 121 + sr(-40, 40), sr(210, 405), sr(40, 78), p ? '244,168,200' : '226,205,236', p ? '255,214,230' : '255,252,252'); }
+  // 丘：奥ほどうすく。てっぺんにクリームがかかっている
+  for (const [n, y, w, h, cs] of [[12, 512, 150, 40, ['#f6d3da', '#e9dbe9', '#f9dfcf']], [9, 514, 130, 27, ['#f7c0cb', '#fbe0b9', '#d9c0a8']]]) for (let i = 0; i < n; i++) {
+    const px = (i + sr(0.1, 0.9)) / n * 2048, ww = w * sr(0.7, 1.2), hh = h * sr(0.7, 1.35);
+    for (const o of [-2048, 0, 2048]) {
+      const p = px + o, hill = (col) => { x.fillStyle = col; x.beginPath(); x.moveTo(p - ww, y); x.bezierCurveTo(p - ww * 0.6, y - hh * 0.2, p - ww * 0.55, y - hh, p, y - hh); x.bezierCurveTo(p + ww * 0.55, y - hh, p + ww * 0.6, y - hh * 0.2, p + ww, y); x.fill(); };
+      hill(cs[i % 3]); x.save(); x.beginPath(); for (let u = -ww; u <= ww; u += 8) x.lineTo(p + u, y - hh * 0.6 + Math.sin(u * 0.16) * hh * 0.09); x.lineTo(p + ww, 0); x.lineTo(p - ww, 0); x.clip(); hill('rgba(255,250,244,.85)'); x.restore();
+    }
+  }
+  const f = x.createLinearGradient(0, 488, 0, 512); f.addColorStop(0, 'rgba(247,217,207,0)'); f.addColorStop(1, 'rgba(247,217,207,1)'); x.fillStyle = f; x.fillRect(0, 488, 2048, 24); x.fillStyle = '#f7d9cf'; x.fillRect(0, 511, 2048, 8);
+  const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function sweetGround(tile, nm, draw) {   // 地面の絵をくり返す
+  const c = document.createElement('canvas'); c.width = c.height = 1024; draw(c.getContext('2d'), 1024); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MOBILE ? 4 : 8;
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.8, envMapIntensity: GFX.env, map: t, normalMap: nm, emissive: 0xffc9a8, emissiveIntensity: 0.3 }); m.normalScale.set(0.16, 0.16); m.userData.tile = tile; return m;
+}
+let SW = null;   // お菓子の国の素材。はじめて選んだ時に作る
+function sweetInit() {
+  if (SW) return; const wrap = (x, N, px, py, f) => { for (const a of [-N, 0, N]) for (const b of [-N, 0, N]) { x.save(); x.translate(px + a, py + b); f(); x.restore(); } };
+  SW = { sky: sweetSky(), c0: new THREE.Color(CHOCO.ground), c1: new THREE.Color(CHOCO.ground2), f0: new THREE.Color(CHOCO.fog), f1: new THREE.Color(CHOCO.fog2),
+    // バニラクリームの原：カラースプレーが ちらばっている
+    g1: sweetGround(12, groundMat.normalMap, (x, N) => {
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, N, N);
+      for (let i = 0; i < 40; i++) { const r = sr(40, 130), px = sr(0, N), py = sr(0, N); wrap(x, N, px, py, () => { const q = x.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, 'rgba(255,214,190,.35)'); q.addColorStop(1, 'rgba(255,214,190,0)'); x.fillStyle = q; x.fillRect(-r, -r, r * 2, r * 2); }); }
+      for (let i = 0; i < 90; i++) { const px = sr(0, N), py = sr(0, N), a = sr(0, 3.14), col = ['#ff7fa6', '#ffcb3d', '#6fcdf2', '#8ddc83', '#b89af0'][i % 5]; wrap(x, N, px, py, () => { x.rotate(a); x.lineCap = 'round'; for (const [c, w, o] of [['rgba(150,100,80,.35)', 8, 3], [col, 7, 0]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(-8, o); x.lineTo(8, o); x.stroke(); } }); }
+    }),
+    // いちごクリームの原：波もようのチョコソースと、大きなつぶ
+    g2: sweetGround(120, townMat.normalMap, (x, N) => {
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, N, N); x.lineCap = x.lineJoin = 'round';
+      for (const [c, lw] of [['rgba(120,62,36,.9)', 20], ['rgba(168,98,62,.9)', 6]]) { x.strokeStyle = c; x.lineWidth = lw; for (const k of [0.25, 0.75]) { x.beginPath(); for (let u = -32; u <= N + 32; u += 16) x.lineTo(u, N * k + Math.sin(u / N * Math.PI * 8) * 74 - (lw < 10 ? 4 : 0)); x.stroke(); } }
+      for (let i = 0; i < 70; i++) { const px = sr(0, N), py = sr(0, N), a = sr(0, 3.14), s = sr(5, 11), col = ['#ff5f8e', '#ffc93a', '#59c3ee', '#7ed573', '#ffffff'][i % 5]; wrap(x, N, px, py, () => { x.rotate(a); x.fillStyle = col; x.beginPath(); x.ellipse(0, 0, s, s * 0.5, 0, 0, 7); x.fill(); }); }
+    }) };
+}
+// ホットチョコの池（とける池のかわり）
+const hotM = () => TX.hot || (TX.hot = new THREE.MeshStandardMaterial({ color: 0x7d4526, roughness: 0.08, envMapIntensity: 1.3, emissive: 0x3e1f0e, emissiveIntensity: 0.5 }));
+const poolM = () => { if (TX.pool) return TX.pool; const m = texMat('pool', 512, 512, (x, w) => { x.filter = 'blur(3px)'; swirl(x, w, '#8a4522', '#b9764a', 3.2, 0.035); x.filter = 'none'; x.strokeStyle = 'rgba(255,236,208,.85)'; x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); for (let i = 0; i <= 90; i++) { const t = i / 90, a = t * 11 + 0.6, q = 30 + t * 175; x.lineTo(w / 2 + Math.cos(a) * q, w / 2 + Math.sin(a) * q); } x.stroke(); }, { roughness: 0.1, envMapIntensity: 1.1, emissive: 0x3e1f0e, emissiveIntensity: 0.6 }); m.map.repeat.set(0.46, 0.46); m.map.offset.set(0.5, 0.5); return m; };
+const hotRing = new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.95, depthWrite: false }), chocoPuff = new THREE.MeshBasicMaterial({ color: 0x7a3b1c });
+function mkPool(ob, s) {
+  const blob = G.pool || (G.pool = (() => { const p = new THREE.Shape(); for (let i = 0; i <= 60; i++) { const a = i / 60 * 6.2832, r = 1 + 0.05 * Math.sin(3 * a) + 0.035 * Math.sin(5 * a + 1); p[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ShapeGeometry(p, 1); })());
+  const a = add(ob.g, blob, SUGAR, 0, 0.012 * s, 0, s * 1.12, s * 1.12, 1, true), b = add(ob.g, blob, poolM(), 0, 0.02 * s, 0, s, s, 1, true); a.rotation.x = b.rotation.x = -Math.PI / 2; a.receiveShadow = b.receiveShadow = true;
+  for (let i = 0; i < 4; i++) { const q = rnd(0, 6.28), r = rnd(0.3, 0.75) * s, k = s * 0.24; add(ob.g, marshG(), i % 2 ? CREAM : PINK, Math.cos(q) * r, -0.02 * s, Math.sin(q) * r, k, k * 0.7, k).rotation.y = q; }
+}
+// ホットチョコに入った：とろける（大きい物も巻きこめるが、ちぢむ）
+function dip() {
+  if (S.hot < CHOCO.hotTime - 0.4) { sfx.hot(); pulse = 1; shake = Math.max(shake, 0.2); S.hotN++; for (let k = 0; k < 14; k++) puff(S.x + rnd(-1, 1) * S.D * 0.5, 0.1, S.z, rnd(-3, 3) * (1 + S.D / 2), rnd(2, 6) * (1 + S.D * 0.3), rnd(-1, 2), rnd(0.08, 0.18) * (1 + S.D / 2), 0.6, chocoPuff); }
+  S.hot = CHOCO.hotTime;
+}
+function hotTick(dt) {
+  if (S.hot <= 0 || dt <= 0) return; S.hot -= dt; S.D = Math.max(C.startD * 0.6, S.D * (1 - CHOCO.hotMelt * dt)); const R = S.D / 2; S.dripT -= dt;
+  if (S.dripT <= 0) { S.dripT = 0.07; const ob = mkObj('deco', S.x + rnd(-0.55, 0.55) * R, S.z + R * 0.3, {}), k = R * rnd(0.3, 0.6); add(ob.g, G.disc, hotM(), 0, 0.03 + S.D * 0.004, 0, k, k * rnd(1.2, 2), 1, true).rotation.x = -Math.PI / 2; }   // 通ったあとに、とけたチョコが残る
+  if (chance(0.5)) puff(S.x + rnd(-1, 1) * R, rnd(0.6, 1.6) * R, S.z + R * 0.4, rnd(-1, 1) * R, rnd(1, 3) * (1 + R * 0.4), S.speed * -0.6, rnd(0.05, 0.12) * (1 + R), 0.4, chocoPuff);
+  if (S.hot <= 0) { S.hot = 0; sfx.cool(); }
+}
+// 赤い輪を、今の玉に合わせる。とろけている間だけ巻きこめる物は、金色の輪になる（終わりぎわは点滅）
+const reach = () => S.D * (S.hot > 0 ? CHOCO.hotReach : 1);
+function ringTick() {
+  if (!W.sweet && !S.lv || S.bonusOn) return; const r = reach(), blink = S.hot > 0 && S.hot < 0.9 && (S.hot * 9 | 0) % 2;
+  for (const o of objs) { if (o.type !== 'thing' || o.tier === 99) continue; const big = o.need > S.D; if (big && !o.ring) addRing(o, ringR(o.rHit)); if (o.ring) { o.ring.visible = big; o.ring.material = big && o.need <= r && !blink ? hotRing : ringMat; } }
+}
+let hotV = 0;
+function sweetTick(dtReal) {   // 見た目だけ：空気の色・玉のつや・ゆれるプリン・回るコイン
+  const u = clamp((camD - CHOCO.groundD0) / (CHOCO.groundD1 - CHOCO.groundD0), 0, 1); SW.g1.color.lerpColors(SW.c0, SW.c1, u); SW.g2.color.copy(SW.g1.color); scene.fog.color.lerpColors(SW.f0, SW.f1, u);
+  hotV += ((S.hot > 0 && S.state === 'play' ? 1 : 0) - hotV) * Math.min(1, dtReal * 9); const m = ballMesh.material, w = Math.sin(tG * 11) * 0.03 * hotV;
+  m.roughness = 0.34 - 0.3 * hotV; if (!S.bonusOn) m.emissive.setRGB(0.2 * hotV, 0.055 * hotV, 0.01 * hotV); ballOut.scale.set(1 + 0.09 * hotV + w, 1 - 0.13 * hotV - w, 1 + 0.09 * hotV + w);
+  for (const o of objs) { if (o.spin) o.spin.rotation.y += dtReal * 3; else if (o.g.userData.jig) { const j = Math.sin(tG * 7 + o.x) * 0.025; o.g.userData.jig.scale.set(1 - j, 1 + j, 1 - j); } }
+  $('hot').style.display = S.hot > 0 && !S.bonusOn ? 'block' : 'none'; if (S.hot > 0) $('hot').firstChild.style.width = clamp(S.hot / CHOCO.hotTime * 100, 0, 100) + '%';
+}
+// ゴールの後のおまけの時間：お菓子がどれも玉の大きさに合わせて出る。ぜんぶ巻きこめる
+function mkTreat(x, z) {
+  const T = pick(CHOCO.tiers), s = S.D * rnd(0.3, 0.62), ob = mkObj('thing', x, z, { tier: 0, need: 0, name: T.name, rHit: 0, rEat: s });
+  BUILD[T.id](ob.g); ob.g.scale.setScalar(s / Math.max(T.rHit * 1.25, T.rEat * 0.75)); ob.g.rotation.y = rnd(-0.6, 0.6); return ob;
+}
+
+// ---------- 舞台（雪山・お菓子の国） ----------
+const lvl = () => { try { return window.ghMember ? window.ghMember.level() : 0; } catch (e) { return 0; } };
+const YUKI = { id: 'yuki', name: '雪山', m: 0, ball: '雪玉', tiers: TIERS, ranks: RANKS, lines: Object.assign({}, MEMBER_LINES, LINES), goalLines: GOAL_LINES, rock: ROCK_NAME, roller: ROLLER_NAME, gold: GOLD_NAME, goal: GOAL_NAME, bonus: '宇宙で ぜんぶ巻きこめ！', key: 'yukidama' };
+const OKASHI = Object.assign({ id: 'choco', name: 'お菓子の国', m: 2, sweet: true, key: 'yukidama-choco' }, CHOCO);
+const WORLDS = [YUKI, OKASHI];
+let W = YUKI;   // 今の舞台
+
 // ---------- ゲームの状態 ----------
 const S = { state: 'title', D: C.startD, Dv: C.startD, x: 0, z: 0, vx: 0, tier: 0 };
 const input = { ax: 0, px: 0, has: false, keys: {}, bot: false };
 let freeze = 0, shake = 0, flashA = 0, tG = 0, hintT = 0, camX = 0, camD = C.startD, pulse = 0;
-let best = +(store.get('yukidama-best') || 0);
+for (const w of WORLDS) w.best = +(store.get(w.key + '-best') || 0);
 
 function clearList(a) { for (const o of a) { const g = o.g || o.m; if (g.parent) g.parent.remove(g); } a.length = 0; }
 function resetWorld() {
   clearList(objs); clearList(stuck); clearList(flying); clearList(shards);
-  Object.assign(S, { D: C.startD, Dv: C.startD, x: 0, z: 0, vx: 0, tier: 0, dist: 0, t: 0, eaten: {}, eatN: 0, cause: '', crashT: 0, speed: 0, gr: 0, prevD: C.startD, bonus: 0, bonusOn: false, bonusShown: -1, goal: false, newZ: [], jump: 0, jumpT: 0, toSpace: false }); setStage(0);
+  Object.assign(S, { D: C.startD, Dv: C.startD, x: 0, z: 0, vx: 0, tier: 0, dist: 0, t: 0, eaten: {}, eatN: 0, cause: '', crashT: 0, speed: 0, gr: 0, prevD: C.startD, bonus: 0, bonusOn: false, bonusShown: -1, goal: false, newZ: [], jump: 0, jumpT: 0, toSpace: false, lv: lvl(), top: 0, hot: 0, hotN: 0, dripT: 0 }); setStage(0); hotV = 0; ballOut.scale.setScalar(1); $('hot').style.display = 'none';
   bonusFx(false); S.town = false; S.wild = false; townZ0 = wildZ0 = -1e9; laneX = 0; laneV = 0; lanes.length = 0; townGround.visible = false; camX = 0; camD = C.startD; ballMesh.visible = true; shadow.visible = !sun.castShadow; ballRot.quaternion.identity();
   // 最初はまっすぐ雪だるまが並ぶ（食べて大きくなることを、遊びながら覚える）
   for (let z = -9; z > -46; z -= 7) mkTier(0, rnd(-0.5, 0.5), z);
@@ -643,7 +1101,7 @@ function fillRows() {
 }
 function start() {
   if (S.state === 'play') return;
-  resetWorld(); S.state = 'play';
+  applyPick(); resetWorld(); S.state = 'play';
   $('title').style.display = 'none'; $('result').style.display = 'none'; $('hud').style.display = 'block';
   $('hint').style.opacity = 1; hintT = 5; updateNext();
   audioInit(); sfx.start();
@@ -654,20 +1112,20 @@ function sub(t) { const s = $('sub'); s.textContent = t; s.style.opacity = 1; su
 let popT = 0;
 function popup(t) { const now = performance.now(); if (now - popT < 260) return; popT = now; const d = document.createElement('div'); d.className = 'pop out' + (S.bonusOn ? ' gold' : ''); d.textContent = t; d.style.marginLeft = Math.round(rnd(-60, 60)) + 'px'; $('pops').appendChild(d); setTimeout(() => d.remove(), 720); }
 function updateNext() {
-  const n = TIERS[S.tier + 1];
-  $('ntext').textContent = n ? `つぎ：${n.name}（${n.need.toFixed(1)}m〜）` : `${GOAL_NAME}を巻きこんで ゴールしよう！`;
+  const n = W.tiers[S.tier + 1];
+  $('ntext').textContent = n ? `つぎ：${n.name}（${n.need.toFixed(1)}m〜）` : `${W.goal}を巻きこんで ゴールしよう！`;
 }
 const up = new THREE.Vector3(0, 1, 0), tv = new THREE.Vector3(), tq = new THREE.Quaternion();
 function swallow(o, i) {
   objs.splice(i, 1);
-  S.D += o.grow || S.bonusD0 * C.bonusRockGrow; S.eaten[o.name] = (S.eaten[o.name] || 0) + 1; S.eatN++; zAdd(o.name);
+  S.D += (o.grow || S.bonusD0 * (W.sweet ? CHOCO.treatGrow : C.bonusRockGrow)) * (S.hot > 0 && o.need > S.D ? CHOCO.hotGain : 1); S.eaten[o.name] = (S.eaten[o.name] || 0) + 1; S.eatN++; if (o.mem) zMem(o.mem); else zAdd(o.name);
   if (o.ring) o.ring.visible = false;
   // 雪玉にくっつけて、いっしょに回す
   const R = S.D / 2; tv.set(o.x - S.x, rnd(0.15, 0.9) * R, o.z - S.z).normalize();
   tq.copy(ballRot.quaternion).invert(); const dir = tv.clone().applyQuaternion(tq);
   // おまけの間は、玉にくらべて大きい物（月・岩など）は貼りつけない。玉が見えなくなるので
   if (S.bonusOn && !(o.need <= S.D * C.bonusStuckSize)) { if (o.g.parent) o.g.parent.remove(o.g); }
-  else { const fit = S.D * C.stuckSize / (2 * (o.rEat || 1)); if (fit < 1 && S.D > C.camHighD0) o.g.scale.multiplyScalar(fit);   // 玉より大きい物は、ちぢめて貼る（前が見えなくなるので）
+  else { const fit = S.D * (W.sweet ? CHOCO.stuckSize : C.stuckSize) / (2 * (o.rEat || 1)); if (fit < 1 && (W.sweet || S.D > C.camHighD0)) o.g.scale.multiplyScalar(fit);   // 玉より大きい物は、ちぢめて貼る（前が見えなくなるので）
     stuckGroup.add(o.g); o.g.quaternion.setFromUnitVectors(up, dir); o.g.position.copy(dir).multiplyScalar(R * 0.85); stuck.push({ g: o.g, dir }); }
   while (stuck.length > (S.bonusOn ? C.bonusStuck : 26)) { const s = stuck.shift(); stuckGroup.remove(s.g); }
   const big = o.tier >= S.tier - 0;
@@ -677,17 +1135,17 @@ function swallow(o, i) {
   const d = $('dnum'); d.classList.remove('bump'); void d.offsetWidth; d.classList.add('bump');
   if (hintT > 0) hintT = Math.min(hintT, 1.2);
   if (S.bonusOn) comboHit();
-  if (o.name === GOAL_NAME && !S.bonusOn) startBonus();
+  if (o.name === W.goal && !S.bonusOn) startBonus();
 }
 // ゴール：月を巻きこんだら、おまけの時間。その間は岩もふくめて何でも巻きこめる。終わった時の直径が記録
 function startBonus() {
   S.bonusOn = true; S.toSpace = true; S.bonusD0 = S.D; S.bonus = C.bonusTime; S.combo = 0; S.bgT = C.goalFreeze; S.bgI = 0;
-  goalBig('ゴール！', `ボーナスタイム ${C.bonusTime}秒<br>宇宙で ぜんぶ巻きこめ！`); confetti(70); bonusFx(true);
+  goalBig('ゴール！', `ボーナスタイム ${C.bonusTime}秒<br>${W.bonus}`); confetti(70); bonusFx(true);
   flashA = 1; freeze = C.goalFreeze; shake = 1; sfx.goal();   // 時間を止めて、ゴールした瞬間をしっかり見せる
   for (const o of objs) if (o.ring) o.ring.visible = false;
 }
 function finish() {
-  S.state = 'goal'; S.goal = true; S.cause = GOAL_NAME; S.crashT = 0; flashA = 0.8; shake = 0.5; goalBig('そこまで！'); confetti(50); bonusFx(false); sfx.goal();
+  S.state = 'goal'; S.goal = true; S.cause = W.goal; S.crashT = 0; flashA = 0.8; shake = 0.5; goalBig('そこまで！'); confetti(50); bonusFx(false); sfx.goal();
   const R = S.D / 2; for (let k = 0; k < 40; k++) puff(S.x + rnd(-1, 1) * R, rnd(0.2, 1.6) * R, S.z + rnd(-1, 1) * R, rnd(-4, 4) * (1 + R), rnd(3, 8) * (1 + R * 0.6), rnd(-3, 3) * (1 + R), rnd(0.12, 0.3) * (1 + R), 1.2);
 }
 function crash(o) {
@@ -695,7 +1153,7 @@ function crash(o) {
   ballMesh.visible = false; shadow.visible = false; sfx.crash();
   const R = S.D / 2;
   for (let i = 0; i < 28; i++) {
-    const r = rnd(0.12, 0.34) * S.D, m = sph(scene, WHITE, S.x + rnd(-1, 1) * R * 0.6, rnd(0.3, 1.6) * R, S.z + rnd(-1, 1) * R * 0.6, r, true);
+    const r = rnd(0.12, 0.34) * S.D, m = sph(scene, BL.shard, S.x + rnd(-1, 1) * R * 0.6, rnd(0.3, 1.6) * R, S.z + rnd(-1, 1) * R * 0.6, r, true);
     shards.push({ m, r, vx: rnd(-1, 1) * (4 + R * 3), vy: rnd(2, 7) * (1 + R * 0.5), vz: rnd(-0.2, 1) * (5 + R * 3), live: true });
   }
   for (const s of stuck) { scene.attach(s.g); flying.push({ g: s.g, vx: rnd(-1, 1) * (4 + R * 3), vy: rnd(4, 9) * (1 + R * 0.4), vz: rnd(-0.4, 1) * (5 + R * 3), rx: rnd(-6, 6), rz: rnd(-6, 6), live: true }); }
@@ -735,7 +1193,7 @@ function update(dtReal) {
       if (o.vx) { o.x += o.vx * dt; o.g.position.x = o.x; o.mesh.rotation.z -= o.vx * dt / o.rEat; }
       const dz = o.z - S.z; if (Math.abs(dz) > R + o.rEat + 1) continue;
       const d = Math.hypot(o.x - S.x, dz);
-      if (o.type === 'lake') { if (d < o.rEat - R * 0.2 && !S.bonusOn) melt(dt, R); continue; }
+      if (o.type === 'lake') { if (d < o.rEat - R * 0.2 && !S.bonusOn && dt > 0) { if (W.sweet) dip(); else melt(dt, R); } continue; }
       if (o.type === 'gold') { if (d < R * 0.45 + o.rEat) takeGold(o, i); continue; }
       if (o.type === 'powder') {
         if (d < R * 0.7 + o.rEat) { o.type = 'deco'; o.mound.scale.y *= 0.25; S.D += C.powderBase + C.powderPerD * S.D; pulse = 0.7; sfx.powder();
@@ -743,26 +1201,28 @@ function update(dtReal) {
           const dn = $('dnum'); dn.classList.remove('bump'); void dn.offsetWidth; dn.classList.add('bump'); }
         continue;
       }
-      if (o.need <= S.D || S.bonusOn) { if (d < R * 0.9 + o.rEat) swallow(o, i); }
+      if (o.need <= reach() || S.bonusOn) { if (d < R * 0.9 + o.rEat) swallow(o, i); }
       else if (d < R * 0.82 + o.rHit) { crash(o); break; }
     }
     if (S.stage === 1 && S.D > D) S.D = D + (S.D - D) * C.skyGrow;   // 雲の上は、大きくなるのをゆっくりにする（長く遊べるように）
     if (S.toSpace) { S.toSpace = false; enterSpace(); }
+    if (W.sweet && !S.bonusOn) hotTick(dt);
     if (S.bonusOn) bonusTick(dtReal);
     if (S.bonusOn && (S.bonus -= dt) <= 0) finish();
     // とけて小さくなったら、巻きこめなくなった物に赤い輪をもどす
-    while (S.state === 'play' && S.tier > 0 && S.D < TIERS[S.tier].need) {
-      const T = TIERS[S.tier]; for (const o of objs) if (o.tier === S.tier) { if (o.ring) o.ring.visible = true; else addRing(o, ringR(T.rHit)); }
-      banner(`「${T.name}」は また危ない！`); S.tier--; updateNext();
+    while (S.state === 'play' && S.tier > 0 && S.D < W.tiers[S.tier].need) {
+      const T = W.tiers[S.tier]; for (const o of objs) if (o.tier === S.tier) { if (o.ring) o.ring.visible = true; else addRing(o, ringR(T.rHit)); }
+      if (!W.sweet) banner(`「${T.name}」は また危ない！`); S.tier--; updateNext();
     }
     // 巻きこめる物が増えた
-    while (S.state === 'play' && S.tier + 1 < TIERS.length && S.D >= TIERS[S.tier + 1].need) {
-      S.tier++; banner(`「${TIERS[S.tier].name}」を巻きこめる！`); sfx.tierUp(); flashA = 0.35; updateNext();
+    while (S.state === 'play' && S.tier + 1 < W.tiers.length && S.D >= W.tiers[S.tier + 1].need) {
+      S.tier++; if (!W.sweet || S.tier > S.top) { S.top = S.tier; banner(`「${W.tiers[S.tier].name}」を巻きこめる！`); sfx.tierUp(); flashA = 0.35; } updateNext();
       for (const o of objs) if (o.tier === S.tier && o.ring) o.ring.visible = false;
     }
-    if (!S.town && S.D >= C.townD) { S.town = true; sub('ふもとの町に出た！'); townZ0 = nextRowZ + 1; townGround.visible = true; }
-    if (!S.wild && S.D >= C.wildD) { S.wild = true; sub('山なみに出た！'); wildZ0 = nextRowZ + 1; }
-    if (!S.stage && !S.jump && S.D >= C.skyD) startSky();
+    ringTick();
+    if (!S.town && S.D >= (W.sweet ? CHOCO.landD : C.townD)) { S.town = true; sub(W.sweet ? CHOCO.land : 'ふもとの町に出た！'); townZ0 = nextRowZ + 1; townGround.visible = true; }
+    if (!W.sweet && !S.wild && S.D >= C.wildD) { S.wild = true; sub('山なみに出た！'); wildZ0 = nextRowZ + 1; }
+    if (!W.sweet && !S.stage && !S.jump && S.D >= C.skyD) startSky();
     if (S.jump > 0) jumpTick(dt);
     if (!(S.jump > 0 && !S.stage)) fillRows();
     // 転がす
@@ -782,9 +1242,11 @@ function update(dtReal) {
   // 見た目の大きさ（ぷるんと弾む）
   S.Dv += (S.D - S.Dv) * Math.min(1, dtReal * 9); if (pulse > 0) pulse = Math.max(0, pulse - dtReal * 4);
   const Rv = S.Dv / 2, pp = 1 + Math.sin(pulse * Math.PI * 3) * 0.1 * pulse;
-  const jy = jumpY(); ballRot.position.set(S.x, Rv + jy, S.z); ballMesh.scale.setScalar(Rv * pp);
+  const jy = jumpY(); ballOut.position.set(S.x, Rv + jy, S.z); ballMesh.scale.setScalar(Rv * pp);
   for (const s of stuck) s.g.position.copy(s.dir).multiplyScalar(Rv * 0.85);
   shadow.position.set(S.x, 0.04, S.z); shadow.scale.set(Rv * 1.15, Rv * 1.15, 1);
+  if (skinFx.children.length) { skinFx.visible = ballMesh.visible && S.stage < 2 && !S.jump; skinFx.position.set(S.x, 0.05 + Rv * 0.03, S.z); skinFx.scale.setScalar(Rv); skinFx.rotation.y += dtReal * 0.9; }
+  if (W.sweet) sweetTick(dtReal);
   // 地面：山の雪は町の入口まで、その先は町の地面（模様は世界に固定する）
   const half = GSIZE * gMul / 2, gz = S.wild ? Math.min(S.z, wildZ0 - half) : S.town ? Math.max(S.z, townZ0 + half) : S.z, tz = S.wild ? Math.max(S.z, wildZ0 + half) : Math.min(S.z, townZ0 - half);   // 山なみに出たら、雪の地面を先へ回す
   ground.position.set(S.x, 0, gz); groundMat.normalMap.offset.set((S.x / GFX.snowTile) % 1, (-gz / GFX.snowTile) % 1);
@@ -792,6 +1254,7 @@ function update(dtReal) {
     townGround.position.set(S.x, 0, tz); townMat.normalMap.offset.set((S.x / GFX.snowTile) % 1, (-tz / GFX.snowTile) % 1);
     const T = GFX.townTile, r2 = GSIZE * gMul / T / 2; townMat.map.offset.set((S.x / T - r2) % 1, (-tz / T - r2) % 1);
   }
+  if (W.sweet) for (const [m, z] of [[SW.g1, gz], [SW.g2, tz]]) { const T = m.userData.tile, r2 = GSIZE * gMul / T / 2; m.map.repeat.set(r2 * 2, r2 * 2); m.map.offset.set((S.x / T - r2) % 1, (-z / T - r2) % 1); }
 
   // カメラ：玉が大きくなるほど引く（玉の大きさは画面でほぼ同じ → まわりが小さく見えてくる）
   camD += (S.D - camD) * Math.min(1, dtReal * 2.2); camX += (S.x - camX) * Math.min(1, dtReal * 5);
@@ -812,7 +1275,7 @@ function update(dtReal) {
 
   if (S.state === 'play') {
     $('dnum').textContent = S.D.toFixed(2);
-    const n = TIERS[S.tier + 1], c = TIERS[S.tier];
+    const n = W.tiers[S.tier + 1], c = W.tiers[S.tier];
     if (S.bonusOn) {   // おまけの残り時間
       const sec = Math.max(0, Math.ceil(S.bonus));
       if (sec !== S.bonusShown) { S.bonusShown = sec; const b = $('bsec'); b.textContent = sec; b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); $('btime').classList.toggle('last', sec <= 5); if (sec <= 5 && sec > 0) tone(988, 0.1, 'square', 0.12); }
@@ -830,19 +1293,19 @@ function showResult() {
   $('rLike').textContent = like;
   $('rGoal').style.display = S.goal ? 'block' : 'none'; $('card').classList.toggle('goal', !!S.goal);
   $('rBonus').textContent = S.goal ? `ボーナスタイムで +${(d - S.bonusD0).toFixed(0)}m（${S.combo}こ 巻きこんだ）` : ''; if (S.goal) confetti(60);
-  $('rCause').innerHTML = S.goal ? `<em>${GOAL_NAME}</em>まで巻きこんだ！` : `<em>${S.cause}</em>にぶつかって こなごな`;
-  $('rLine').textContent = S.goal ? pick(GOAL_LINES) : pick(LINES[S.cause] || ['おしい']);
+  $('rCause').innerHTML = S.goal ? `<em>${W.goal}</em>まで巻きこんだ！` : `<em>${S.cause}</em>にぶつかって こなごな`;
+  $('rLine').textContent = S.goal ? pick(W.goalLines) : pick(W.lines[S.cause] || ['おしい']);
   // 称号と、つぎの称号までの残り
-  let ri = 0; for (let i = 0; i < RANKS.length; i++) if (d >= RANKS[i][0]) ri = i; S.rank = RANKS[ri][1];
-  const nx = RANKS[ri + 1], gapM = nx ? nx[0] - d : 0;
+  const RK = W.ranks; let ri = 0; for (let i = 0; i < RK.length; i++) if (d >= RK[i][0]) ri = i; S.rank = RK[ri][1];
+  const nx = RK[ri + 1], gapM = nx ? nx[0] - d : 0;
   $('rRank').innerHTML = `称号<b>${S.rank}</b>`;
   $('rNextRank').textContent = nx ? `つぎの称号「${nx[1]}」まで あと ${gapM.toFixed(gapM < 10 ? 2 : 0)}m` : 'いちばん上の称号！';
-  $('rZukan').innerHTML = (S.newZ.length ? `図かんに追加：<b>${S.newZ.join('・')}</b>　` : '') + `図かん ${zNum()} / ${ZUKAN.length}`; zShow();
+  $('rZukan').innerHTML = (S.newZ.length ? `図かんに追加：<b>${S.newZ.join('・')}</b>　` : '') + `図かん ${zNum()} / ${W.zlist.length}`; zShow(); supMark();
   const names = Object.keys(S.eaten);
   $('rEat').innerHTML = names.length ? names.map((n) => `<span>${n} ×${S.eaten[n]}</span>`).join('') : '<span>何も巻きこめなかった</span>';
   const cm = Math.round(d * 100);
-  if (cm > best) { best = cm; store.set('yukidama-best', best); $('rBest').textContent = '自己ベスト更新！'; sfx.best(); }
-  else $('rBest').textContent = '自己ベスト ' + (best / 100).toFixed(2) + 'm';
+  if (cm > W.best) { W.best = cm; store.set(W.key + '-best', cm); $('rBest').textContent = '自己ベスト更新！'; sfx.best(); }
+  else $('rBest').textContent = '自己ベスト ' + (W.best / 100).toFixed(2) + 'm';
   $('hud').style.display = 'none'; $('result').style.display = 'flex';
 }
 
@@ -850,18 +1313,73 @@ function showResult() {
 document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else AC.resume(); });
 addEventListener('pagehide', () => { if (AC) AC.suspend(); });
 // ---------- 図かん（巻きこんだことのある物を覚えておく） ----------
-const ZUKAN = TIERS.map((t) => [t.name, t.need > 0 ? t.need + 'm〜' : 'はじめから'])
+const HOW = (t) => [t.name, t.need > 0 ? t.need + 'm〜' : 'はじめから'];
+YUKI.zlist = TIERS.map(HOW)
   .concat(typeof TOWN_PROPS !== 'undefined' ? TOWN_PROPS.map((p) => [p.name, '町にある']) : [], SKY_PROPS.map((p) => [p.name, '雲の上']), [[GOLD_NAME, '岩のすぐ横']], SPACE_PROPS.map((p) => [p.name, 'ボーナスタイム']));
-let zGot = {}; try { zGot = JSON.parse(store.get('yukidama-zukan') || '{}') || {}; } catch (e) {}
-const zNum = () => ZUKAN.filter((z) => zGot[z[0]]).length;
-function zAdd(name) { if (zGot[name]) return; zGot[name] = 1; store.set('yukidama-zukan', JSON.stringify(zGot)); S.newZ.push(name); }
-function zShow() { $('zcount').textContent = `${zNum()} / ${ZUKAN.length}`; }
+OKASHI.zlist = CHOCO.tiers.map(HOW).concat([[CHOCO.gold, CHOCO.rock + 'のすぐ横']]);
+const readSet = (k) => { try { return JSON.parse(store.get(k) || '{}') || {}; } catch (e) { return {}; } };
+for (const w of WORLDS) w.got = readSet(w.key + '-zukan');
+// 限定の物は、図かんの数に入れず、別に覚える
+const memGot = readSet('yukidama-gentei');
+function zMem(id) { if (memGot[id]) return; memGot[id] = 1; store.set('yukidama-gentei', JSON.stringify(memGot)); }
+const zNum = () => W.zlist.filter((z) => W.got[z[0]]).length;
+function zAdd(name) { if (W.got[name]) return; W.got[name] = 1; store.set(W.key + '-zukan', JSON.stringify(W.got)); S.newZ.push(name); }
+function zShow() { $('zcount').textContent = `${zNum()} / ${W.zlist.length}`; }
 $('zbtn').onclick = (e) => {
-  e.stopPropagation(); $('ztotal').textContent = `${zNum()} / ${ZUKAN.length}`;
-  $('zlist').innerHTML = ZUKAN.map(([n, h]) => zGot[n] ? `<span>${n}</span>` : `<span class="no">？？？（${h}）</span>`).join('');
+  e.stopPropagation(); $('ztotal').textContent = `${zNum()} / ${W.zlist.length}`;
+  $('zmem').style.display = W.sweet ? 'none' : 'block'; $('zmlist').innerHTML = MEMBER_THINGS.map((m) => `<span${memGot[m.id] ? '' : ' class="no"'}>${m.name}</span>`).join('');
+  $('zlist').innerHTML = W.zlist.map(([n, h]) => W.got[n] ? `<span>${n}</span>` : `<span class="no">？？？（${h}）</span>`).join('');
   $('zukan').style.display = 'flex';
 };
 $('zclose').onclick = () => { $('zukan').style.display = 'none'; };
+// ---------- 舞台と玉をえらぶ（月額メンバーのおまけ） ----------
+YUKI.title = document.querySelector('#title h1').innerHTML; YUKI.rules = $('rules').innerHTML; YUKI.hint = $('hint').innerHTML; OKASHI.rules = CHOCO.rules.map((t) => `<p>${t}</p>`).join('');
+const want = { world: store.get('yukidama-world') || 'yuki', ball: store.get('yukidama-ball') || 'yuki' };   // えらんだ物。鍵がかかっている間は、ふつうの物にもどる
+const usable = (list, id) => { const o = list.find((x) => x.id === id); return o && o.m <= lvl() ? o : list[0]; };
+let tryT = 0;
+function applyPick() {
+  clearTimeout(tryT); tryT = 0; const w = usable(WORLDS, want.world), changed = w !== W; if (w.sweet) sweetInit(); W = w; puffMat.color.setHex(w.sweet ? 0xfff3e2 : GFX.puff); dress(w.sweet ? 'choco' : usable(SKINS, want.ball).id);
+  if (changed) { document.querySelector('#title h1').innerHTML = w.title; $('rules').innerHTML = w.rules; $('hint').innerHTML = w.hint; zShow(); }
+  return changed;
+}
+// 玉の小さな絵
+const ICON = {
+  yuki(x) { x.fillStyle = 'rgba(140,180,222,.55)'; for (const [a, b, r] of [[26, 30, 9], [50, 44, 11], [30, 56, 7], [54, 20, 6]]) { x.beginPath(); x.ellipse(a, b, r, r * 0.6, 0.5, 0, 7); x.fill(); } },
+  mikan(x) { x.fillStyle = 'rgba(190,90,0,.35)'; for (let i = 0; i < 40; i++) { x.beginPath(); x.arc(sr(4, 76), sr(4, 76), 1.3, 0, 7); x.fill(); } x.fillStyle = '#5f9b3a'; x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * 0.6283 - 1.57, r = i % 2 ? 5 : 13; x.lineTo(40 + Math.cos(a) * r, 20 + Math.sin(a) * r * 0.6); } x.fill(); x.fillStyle = '#4f9e45'; x.beginPath(); x.moveTo(41, 18); x.quadraticCurveTo(50, 1, 67, 9); x.quadraticCurveTo(58, 22, 41, 18); x.fill(); },
+  keito(x) { for (const [a, n] of [[0.6, 9], [-0.8, 5]]) { x.save(); x.translate(40, 40); x.rotate(a); if (n < 9) { x.beginPath(); x.rect(-50, -14, 100, 30); x.clip(); x.fillStyle = '#dc4d6d'; x.fillRect(-50, -14, 100, 30); } for (let i = -n; i <= n; i++) { x.strokeStyle = '#8d1b38'; x.lineWidth = 2.4; x.beginPath(); x.moveTo(-46, i * 6.4); x.quadraticCurveTo(0, i * 6.4 + 9, 46, i * 6.4); x.stroke(); } x.restore(); } },
+  koori(x) { x.fillStyle = 'rgba(255,255,255,.95)'; x.beginPath(); x.arc(40, 50, 13, 0, 7); x.arc(40, 31, 9, 0, 7); x.fill(); x.fillStyle = '#3a7bd5'; x.fillRect(35, 17, 10, 7); x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 2; x.beginPath(); x.moveTo(10, 36); x.lineTo(22, 26); x.lineTo(24, 12); x.moveTo(72, 40); x.lineTo(60, 52); x.lineTo(62, 66); x.stroke(); },
+  mirror(x) { for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const v = Math.round(sr(140, 255)); x.fillStyle = i * j % 7 === 3 ? '#ff9ccb' : i * j % 11 === 4 ? '#8fdcff' : `rgb(${v},${v},${v})`; x.fillRect(i * 9 + 0.5, j * 9 + 0.5, 7.6, 7.6); } },
+};
+const ICOL = { yuki: '#ffffff', mikan: '#ff9c1e', keito: '#dc4d6d', koori: '#a9dcf7', mirror: '#4c5564' };
+function icon(id) {
+  const c = document.createElement('canvas'); c.width = c.height = 80; const x = c.getContext('2d'); x.beginPath(); x.arc(40, 40, 40, 0, 7); x.clip(); x.fillStyle = ICOL[id]; x.fillRect(0, 0, 80, 80); ICON[id](x);
+  const g = x.createRadialGradient(28, 24, 4, 40, 40, 42); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(0.4, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(20,40,90,.42)'); x.fillStyle = g; x.fillRect(0, 0, 80, 80); return c;
+}
+function mkPick(row, list, kind) {
+  for (const it of list) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.id = it.id; b.setAttribute('aria-label', it.name); if (kind === 'ball') b.appendChild(icon(it.id)); else b.textContent = it.name;
+    if (it.m) { const s = document.createElement('small'); s.textContent = '★'; b.prepend(s); }
+    b.onclick = () => {
+      if (it.m > lvl()) { needMember(); clearTimeout(tryT); if (kind === 'ball' && !W.sweet) dress(it.id); tryT = setTimeout(() => { applyPick(); drawPick(); }, 2600); return; }   // 鍵つきの玉は、少しの間だけ着て見せる
+      want[kind] = it.id; store.set('yukidama-' + kind, it.id); if (applyPick()) resetWorld(); drawPick(); sfx.pick();
+    };
+    $(row).appendChild(b);
+  }
+}
+function drawPick() {
+  const w = usable(WORLDS, want.world), k = usable(SKINS, want.ball), lv = lvl();
+  for (const [row, list, on] of [['pWorld', WORLDS, w], ['pBall', SKINS, k]]) [].forEach.call($(row).children, (b, i) => { b.classList.toggle('on', list[i] === on); b.setAttribute('aria-pressed', list[i] === on); const s = b.querySelector('small'); if (s) s.style.display = list[i].m > lv ? '' : 'none'; });
+  $('pBall').style.visibility = w.sweet ? 'hidden' : ''; $('pName').textContent = w.sweet ? w.ball : k.name;
+}
+function needMember() {   // 鍵つきの物を押した：案内して、すぐ下の入口を目立たせる
+  $('pName').textContent = '★ 月額メンバー限定です'; const m = document.querySelector('[data-gh-member]'); m.classList.remove('look'); void m.offsetWidth; m.classList.add('look'); if (m.scrollIntoView) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+const supMark = () => { $('rSup').style.display = lvl() >= 1 ? 'block' : 'none'; };
+mkPick('pWorld', WORLDS, 'world'); mkPick('pBall', SKINS, 'ball'); drawPick();
+$('pick').addEventListener('keydown', (e) => e.stopPropagation());
+// 合言葉で段が変わった：読み込み直さずに、えらべる物と見た目を合わせる（遊んでいる途中は変えない）
+addEventListener('gh-member', () => { drawPick(); supMark(); if (S.state === 'title' && applyPick()) resetWorld(); });
+$('toTitle').onclick = () => { S.state = 'title'; $('result').style.display = 'none'; $('title').style.display = 'flex'; applyPick(); drawPick(); resetWorld(); };
 zShow();
 // ---------- ゴールとボーナスタイムの演出 ----------
 const BONUS_NOTES = [523, 659, 784, 1047, 1319, 1047, 784, 659];
@@ -903,9 +1421,10 @@ addEventListener('keydown', (e) => { input.keys[e.key] = true; if (e.key === ' '
 addEventListener('keyup', (e) => { input.keys[e.key] = false; });
 $('again').onclick = () => start();
 $('share').onclick = () => {
+  const B = W.ball;
   const text = S.goal
-    ? `雪玉で月を巻きこんでゴール！\n直径${S.D.toFixed(0)}m・称号「${S.rank}」\n巻きこんだ物 ${S.eatN}こ\n#雪玉ごろごろ`
-    : `雪玉を 直径${S.D.toFixed(2)}m（${S.like}）まで育てた。称号「${S.rank}」\n最後は「${S.cause}」にぶつかってこなごな…\n巻きこんだ物 ${S.eatN}こ\n#雪玉ごろごろ`;
+    ? `${B}で${W.goal}を巻きこんでゴール！\n直径${S.D.toFixed(0)}m・称号「${S.rank}」\n巻きこんだ物 ${S.eatN}こ\n#雪玉ごろごろ`
+    : `${B}を 直径${S.D.toFixed(2)}m（${S.like}）まで育てた。称号「${S.rank}」\n最後は「${S.cause}」にぶつかってこなごな…\n巻きこんだ物 ${S.eatN}こ\n#雪玉ごろごろ`;
   open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(SHARE_URL), '_blank');
 };
 
@@ -942,10 +1461,13 @@ const sfx = {
   gold() { [784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.14, 'triangle', 0.24, 0, i * 0.045)); noise(0.2, 6000, 0.2, 'highpass'); },
   melt() { noise(0.35, 3500, 0.22, 'highpass', 900); tone(300, 0.3, 'sine', 0.12, 140); },
   goal() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.22, 'triangle', 0.26, 0, i * 0.08)); noise(0.5, 7000, 0.25, 'highpass'); [1047, 1319, 1568].forEach((f) => tone(f, 0.8, 'triangle', 0.18, 0, 0.52)); },
+  hot() { noise(0.4, 700, 0.35, 'lowpass', 200); [196, 247, 330].forEach((f, i) => tone(f, 0.16, 'sine', 0.22, f * 1.5, i * 0.07)); },
+  cool() { tone(660, 0.12, 'triangle', 0.14, 330); },
+  pick() { tone(784, 0.08, 'triangle', 0.16); },
   best() { [659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, 'triangle', 0.22, 0, 0.3 + i * 0.09)); },
 };
 let beatT = 0, beatN = 0;
-const BASS = [147, 0, 220, 0, 196, 0, 220, 147], LEAD = [587, 0, 740, 880, 0, 740, 659, 0];
+const BASS = [147, 0, 220, 0, 196, 0, 220, 147], LEAD = [587, 0, 740, 880, 0, 740, 659, 0], SWEET = [784, 988, 0, 880, 740, 0, 988, 1175];
 function audioTick(dt) {
   if (!AC) return; const playing = S.state === 'play';
   rumGain.gain.value += ((playing ? 0.1 + Math.min(0.25, S.D * 0.02) : 0) - rumGain.gain.value) * Math.min(1, dt * 6);
@@ -954,7 +1476,7 @@ function audioTick(dt) {
   beatT -= dt;
   if (beatT <= 0) {
     const bpm = 112 + Math.min(60, S.D * 5); beatT += 30 / bpm; const i = beatN++ % 8;
-    if (BASS[i]) tone(BASS[i], 0.16, 'triangle', 0.12); if (LEAD[i]) tone(LEAD[i], 0.08, 'square', 0.03);
+    if (BASS[i]) tone(BASS[i], 0.16, 'triangle', 0.12); const ld = (W.sweet ? SWEET : LEAD)[i]; if (ld) tone(ld, 0.08, 'square', 0.03);
   }
 }
 function setMute() { $('mute').textContent = muted ? '音 OFF' : '音 ON'; if (master) master.gain.value = muted ? 0 : 0.5; }
@@ -976,7 +1498,7 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 // 確認用（遊びには関係しない）
-window.DBG = { S, input, update, lanes, GFX, setQ, get q() { return qLevel; }, sun, scene, renderer, camera, get objs() { return objs; }, start, render: () => renderer.render(scene, camera) };
+window.DBG = { BUILD, MEMBER_BUILD, dress, W: () => W, S, input, update, lanes, GFX, setQ, get q() { return qLevel; }, sun, scene, renderer, camera, get objs() { return objs; }, start, render: () => renderer.render(scene, camera) };
 </script>
 <!-- アクセス解析ここから -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-50PH44ZQKQ"></script>
@@ -1041,6 +1563,10 @@ window.DBG = { S, input, update, lanes, GFX, setQ, get q() { return qLevel; }, s
 })();
 </script>
 <!-- アクセス解析ここまで -->
+<script>
+// 応援欄に出す、このゲームの月額メンバーのおまけ（gunhana-support.js が読む）
+window.GH_PERKS=[["月550円",["雪玉の着せかえ（みかん・毛糸玉・氷の玉・ミラーボール）","限定の巻きこめる物 5つ（イエティ・かまくらなど）","結果のカードに「★ サポーター」の印"]],["月1,100円",["月550円のおまけを全部","＋ もう1つの舞台「お菓子の国」","＋ お菓子の国だけの記録と図かん"]],["月3,300円",["月1,100円と月550円のおまけを全部","＋ 月に1つ、巻きこむ物をリクエスト"]]];
+</script>
 <script src="https://gunhana.com/gunhana-support.js" defer></script>
 </body>
 </html>
