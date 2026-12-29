@@ -1569,6 +1569,7 @@ addEventListener('touchmove', touch, { passive: false });
 addEventListener('touchend', () => { if (AC && AC.state !== 'running') AC.resume(); });
 addEventListener('keydown', (e) => { input.keys[e.key] = true; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } });
 addEventListener('keyup', (e) => { input.keys[e.key] = false; });
+addEventListener('blur', () => { input.keys = {}; });   // 押したまま別の窓へ移ると、はなした合図が届かない
 $('again').onclick = () => start();
 $('share').onclick = () => {
   const B = W.ball;
