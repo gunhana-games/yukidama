@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script src="lang/lang.js?v=d9019e8"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>雪玉ごろごろ</title>
 <meta name="description" content="雪山を転がる雪玉。自分より小さい物は巻きこんで大きくなる。どこまで大きくできる？">
@@ -19,6 +20,8 @@
 <meta name="theme-color" content="#a9d8ff">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #a9d8ff; overscroll-behavior: none; }
+  html:lang(zh-Hans) body, html:lang(zh-Hans) #gh-howto, html:lang(zh-Hans) #gh-howto button { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }   /* 日本語の書体にない漢字だけ太さが変わるのを防ぐ */
+  html:lang(ko) body, html:lang(ko) #gh-howto, html:lang(ko) #gh-howto button { font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", sans-serif; }
   body { font-family: "Hiragino Maru Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif; color: #fff;
          user-select: none; -webkit-user-select: none; touch-action: none; }
   canvas { display: block; position: fixed; inset: 0; touch-action: none; }
@@ -42,6 +45,7 @@
   #hint { position: absolute; left: 0; right: 0; bottom: 12%; text-align: center; font-size: 18px; font-weight: 800; opacity: 0; transition: opacity .4s; line-height: 1.6; }
   #mute { position: fixed; right: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(29,53,87,.55);
           color: #fff; font-size: 13px; font-weight: 800; font-family: inherit; z-index: 5; }
+  html:lang(en) #mute { font-size: 11px; padding: 0; }
   .panel { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; }
   #title h1 { font-size: clamp(44px, 10vw, 84px); margin: 0 0 10px; line-height: 1.05; font-weight: 900; }
   #title p { font-size: clamp(16px, 3.4vw, 21px); font-weight: 800; margin: 5px 0; }
@@ -297,7 +301,7 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
   <div class="go">クリック / タップ で転がす</div>
   <div id="pick"><div class="prow" id="pWorld"></div><div class="prow" id="pBall"></div><div id="pSee"></div><div id="pName"></div></div>
   <button id="zbtn">図かん <span id="zcount"></span></button>
-  <div class="links"><a class="more-games gh-howto-open" href="#gh-howto">遊び方とコツ</a><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div>
+  <div class="links"><a class="more-games gh-howto-open" href="#gh-howto">遊び方とコツ</a><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a><div data-gh-lang></div></div>
   <div data-gh-member></div>
 </div>
 <div id="result" class="panel">
@@ -1450,7 +1454,7 @@ function showResult() {
   const nx = RK[ri + 1], gapM = nx ? nx[0] - d : 0;
   $('rRank').innerHTML = `称号<b>${S.rank}</b>`;
   $('rNextRank').textContent = nx ? `つぎの称号「${nx[1]}」まで あと ${gapM.toFixed(gapM < 10 ? 2 : 0)}m` : 'いちばん上の称号！';
-  $('rZukan').innerHTML = (S.newZ.length ? `図かんに追加：<b>${S.newZ.join('・')}</b>　` : '') + `図かん ${zNum()} / ${W.zlist.length}`; zShow(); supMark();
+  $('rZukan').innerHTML = (S.newZ.length ? `図かんに追加：<b>${S.newZ.map(T).join(T('・'))}</b>　` : '') + `図かん ${zNum()} / ${W.zlist.length}`; zShow(); supMark();
   const names = Object.keys(S.eaten);
   $('rEat').innerHTML = names.length ? names.map((n) => `<span>${n} ×${S.eaten[n]}</span>`).join('') : '<span>何も巻きこめなかった</span>';
   const cm = Math.round(d * 100);
@@ -1463,7 +1467,7 @@ function showResult() {
 document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) AC.suspend(); else AC.resume(); });
 addEventListener('pagehide', () => { if (AC) AC.suspend(); });
 // ---------- 図かん（巻きこんだことのある物を覚えておく） ----------
-const HOW = (t) => [t.name, t.need > 0 ? t.need + 'm〜' : 'はじめから'];
+const HOW = (t) => [t.name, t.need > 0 ? t.need + (ghLang.id === 'ja' ? 'm〜' : ghLang.id === 'zh' ? 'm起' : 'm+') : 'はじめから'];
 YUKI.zlist = TIERS.map(HOW)
   .concat(typeof TOWN_PROPS !== 'undefined' ? TOWN_PROPS.map((p) => [p.name, '町にある']) : [], SKY_PROPS.map((p) => [p.name, '雲の上']), [[GOLD_NAME, '岩のすぐ横']], SPACE_PROPS.map((p) => [p.name, 'ボーナスタイム']));
 OKASHI.zlist = CHOCO.tiers.map(HOW).concat([[CHOCO.gold, CHOCO.rock + 'のすぐ横']]);
@@ -1478,7 +1482,7 @@ function zShow() { $('zcount').textContent = `${zNum()} / ${W.zlist.length}`; }
 $('zbtn').onclick = (e) => {
   e.stopPropagation(); $('ztotal').textContent = `${zNum()} / ${W.zlist.length}`;
   $('zmem').style.display = W.sweet ? 'none' : 'block'; $('zmlist').innerHTML = MEMBER_THINGS.map((m) => `<span${memGot[m.id] ? '' : ' class="no"'}>${m.name}</span>`).join('');
-  $('zlist').innerHTML = W.zlist.map(([n, h]) => W.got[n] ? `<span>${n}</span>` : `<span class="no">？？？（${h}）</span>`).join('');
+  $('zlist').innerHTML = W.zlist.map(([n, h]) => W.got[n] ? `<span>${n}</span>` : `<span class="no">${ghLang.id === 'ja' ? `？？？（${h}）` : `??? (${T(h)})`}</span>`).join('');
   $('zukan').style.display = 'flex';
 };
 $('zclose').onclick = () => { $('zukan').style.display = 'none'; };
@@ -1576,7 +1580,7 @@ $('share').onclick = () => {
   const text = S.goal
     ? `${B}で${W.goal}を巻きこんでゴール！\n直径${S.D.toFixed(0)}m・称号「${S.rank}」\n巻きこんだ物 ${S.eatN}こ\n#雪玉ごろごろ`
     : `${B}を 直径${S.D.toFixed(2)}m（${S.like}）まで育てた。称号「${S.rank}」\n最後は「${S.cause}」にぶつかってこなごな…\n巻きこんだ物 ${S.eatN}こ\n#雪玉ごろごろ`;
-  open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(SHARE_URL), '_blank');
+  open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(T(text)) + '&url=' + encodeURIComponent(SHARE_URL), '_blank');
 };
 
 // ---------- 音（すべてその場で合成。素材ファイルなし） ----------
