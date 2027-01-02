@@ -291,6 +291,7 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
 <div id="bonusFx"></div>
 <div id="goalBig" class="out"></div>
 <div id="title" class="panel out">
+  <div data-gh-member data-gh-top></div>
   <h1>雪玉<br>ごろごろ</h1>
   <div id="rules">
   <p>自分より小さい物は <span class="yel">巻きこんで大きくなる</span></p>
@@ -302,7 +303,6 @@ a.gh-howto-open{cursor:pointer;white-space:nowrap;}
   <div id="pick"><div class="prow" id="pWorld"></div><div class="prow" id="pBall"></div><div id="pSee"></div><div id="pName"></div></div>
   <button id="zbtn">図かん <span id="zcount"></span></button>
   <div class="links"><a class="more-games gh-howto-open" href="#gh-howto">遊び方とコツ</a><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a><div data-gh-lang></div></div>
-  <div data-gh-member></div>
 </div>
 <div id="result" class="panel">
   <div id="card">
@@ -1525,7 +1525,7 @@ function drawPick() {
   for (const [row, list, on] of [['pWorld', WORLDS, w], ['pBall', SKINS, k]]) [].forEach.call($(row).children, (b, i) => { b.classList.toggle('on', list[i] === on); b.setAttribute('aria-pressed', list[i] === on); const s = b.querySelector('small'); if (s) s.style.display = list[i].m > lv ? '' : 'none'; });
   $('pBall').style.visibility = w.sweet ? 'hidden' : ''; $('pName').textContent = w.sweet ? w.ball : k.name;
 }
-function needMember() {   // 鍵つきの物を押した：案内して、すぐ下の入口を目立たせる
+function needMember() {   // 鍵つきの物を押した：案内して、画面の上の入口を目立たせる
   $('pName').textContent = '★ 月額メンバー限定です'; const m = document.querySelector('[data-gh-member]'); m.classList.remove('look'); void m.offsetWidth; m.classList.add('look'); if (m.scrollIntoView) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 const supMark = () => { $('rSup').style.display = lvl() >= 1 ? 'block' : 'none'; };
